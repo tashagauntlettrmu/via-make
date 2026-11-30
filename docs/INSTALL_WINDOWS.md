@@ -74,6 +74,8 @@ Your account is suspended. Please visit https://support.github.com
 
 **B. 迁到 GitLab + Codemagic（不等申诉，推荐）**
 
+详细步骤见 `docs/GITLAB_CODEMAGIC.md`，下面是速览。
+
 ```powershell
 cd C:\Users\Administrator\Documents\Codex\2026-11-30\ios\outputs\ViaMake
 git remote add gitlab https://gitlab.com/你的用户名/via-make.git
