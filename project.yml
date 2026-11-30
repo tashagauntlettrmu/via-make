@@ -1,0 +1,38 @@
+name: ViaMake
+options:
+  bundleIdPrefix: com.viamake
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_STRICT_CONCURRENCY: minimal
+
+targets:
+  ViaMake:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - "Info.plist"
+          - "ViaMake.entitlements"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.viamake.browser
+        PRODUCT_NAME: ViaMake
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: App/ViaMake.entitlements
+
+schemes:
+  ViaMake:
+    build:
+      targets:
+        ViaMake: all
+    run:
+      config: Debug

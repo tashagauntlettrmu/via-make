@@ -1,0 +1,145 @@
+import Foundation
+import WebKit
+import Combine
+
+@MainActor
+final class BrowserController: NSObject, ObservableObject {
+    let webView: WKWebView
+    let profile: MakeProfile
+
+    @Published var addressText: String = ""
+    @Published var pageTitle: String = ""
+    @Published var progress: Double = 0
+    @Published var isLoading: Bool = false
+    @Published var canGoBack: Bool = false
+    @Published var canGoForward: Bool = false
+
+    private var observations: [NSKeyValueObservation] = []
+
+    init(profile: MakeProfile, pool: WKProcessPool) {
+        self.profile = profile
+
+        let config = WKWebViewConfiguration()
+        config.processPool = pool
+        config.defaultWebpagePreferences.allowsContentJavaScript = true
+        config.websiteDataStore = .nonPersistent()
+
+        let controller = WKUserContentController()
+        let script = WebPayload.userScript(for: profile)
+        if !script.source.isEmpty { controller.addUserScript(script) }
+        config.userContentController = controller
+
+        webView = WKWebView(frame: .zero, configuration: config)
+        super.init()
+
+        webView.customUserAgent = profile.userAgent
+        webView.allowsBackForwardNavigationGestures = true
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+
+        observe()
+        if let url = Self.normalize(profile.homeURL) {
+            webView.load(URLRequest(url: url))
+        }
+    }
+
+    private func observe() {
+        observations.append(webView.observe(\.title, options: [.new]) { [weak self] view, _ in
+            let value = view.title ?? ""
+            Task { @MainActor in self?.pageTitle = value }
+        })
+        observations.append(webView.observe(\.estimatedProgress, options: [.new]) { [weak self] view, _ in
+            let value = view.estimatedProgress
+            Task { @MainActor in self?.progress = value }
+        })
+        observations.append(webView.observe(\.isLoading, options: [.new]) { [weak self] view, _ in
+            let value = view.isLoading
+            Task { @MainActor in self?.isLoading = value }
+        })
+        observations.append(webView.observe(\.canGoBack, options: [.new]) { [weak self] view, _ in
+            let value = view.canGoBack
+            Task { @MainActor in self?.canGoBack = value }
+        })
+        observations.append(webView.observe(\.canGoForward, options: [.new]) { [weak self] view, _ in
+            let value = view.canGoForward
+            Task { @MainActor in self?.canGoForward = value }
+        })
+        observations.append(webView.observe(\.url, options: [.new]) { [weak self] view, _ in
+            let value = view.url?.absoluteString ?? ""
+            Task { @MainActor in
+                guard let self, !value.isEmpty else { return }
+                self.addressText = value
+            }
+        })
+    }
+
+    static func normalize(_ raw: String) -> URL? {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        if let url = URL(string: text), let scheme = url.scheme?.lowercased(),
+           scheme == "http" || scheme == "https" {
+            return url
+        }
+        if text.contains(".") && !text.contains(" ") {
+            return URL(string: "https://" + text)
+        }
+        var components = URLComponents(string: "https://www.bing.com/search")
+        components?.queryItems = [URLQueryItem(name: "q", value: text)]
+        return components?.url
+    }
+
+    func submit(_ raw: String) {
+        guard let url = Self.normalize(raw) else { return }
+        webView.load(URLRequest(url: url))
+    }
+
+    func goBack() { webView.goBack() }
+    func goForward() { webView.goForward() }
+    func reload() { webView.reload() }
+    func stop() { webView.stopLoading() }
+
+    func probe() async -> [SelfCheck.Row] {
+        let raw = try? await webView.evaluateJavaScript(Probe.script)
+        guard let json = raw as? String, let data = json.data(using: .utf8) else {
+            return [SelfCheck.Row(label: "状态", expected: "—", actual: "页面尚未加载完成", ok: false)]
+        }
+        let parsed = try? JSONSerialization.jsonObject(with: data)
+        guard let dict = parsed as? [String: Any] else {
+            return [SelfCheck.Row(label: "状态", expected: "—", actual: "结果无法解析", ok: false)]
+        }
+        return SelfCheck.compare(profile, with: dict)
+    }
+}
+
+extension BrowserController: WKNavigationDelegate {
+    nonisolated func webView(_ webView: WKWebView,
+                             decidePolicyFor navigationAction: WKNavigationAction,
+                             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let scheme = navigationAction.request.url?.scheme?.lowercased() else {
+            decisionHandler(.allow)
+            return
+        }
+        decisionHandler(["http", "https", "about", "data"].contains(scheme) ? .allow : .cancel)
+    }
+
+    nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        Task { @MainActor in
+            self.isLoading = false
+            self.progress = 1
+            if let url = webView.url?.absoluteString, !url.isEmpty { self.addressText = url }
+        }
+    }
+}
+
+extension BrowserController: WKUIDelegate {
+    nonisolated func webView(_ webView: WKWebView,
+                             createWebViewWith configuration: WKWebViewConfiguration,
+                             for navigationAction: WKNavigationAction,
+                             windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
+            Task { @MainActor in webView.load(URLRequest(url: url)) }
+        }
+        return nil
+    }
+}
