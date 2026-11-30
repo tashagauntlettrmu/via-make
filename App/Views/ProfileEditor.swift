@@ -39,7 +39,7 @@ struct ProfileEditor: View {
                         store.update(draft)
                         dismiss()
                     }
-                    .fontWeight(.semibold)
+                    .font(.system(size: 15, weight: .semibold))
                 }
             }
         }

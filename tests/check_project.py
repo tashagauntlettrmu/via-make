@@ -76,7 +76,15 @@ if missing_fields:
     errors.append("WebPayload uses missing profile fields: " + ", ".join(missing_fields))
 
 # iOS 15 deployment: flag APIs introduced in 16+ that we have consciously banned here.
-banned = ["LabeledContent(", "presentationDetents", "NavigationStack", "ContentUnavailableView"]
+banned = [
+    "LabeledContent(",
+    "presentationDetents",
+    "NavigationStack",
+    "ContentUnavailableView",
+    ".fontWeight(",
+    ".monospaced()",
+    ".scrollDisabled",
+]
 for path in ROOT.rglob("*.swift"):
     text = path.read_text(encoding="utf-8")
     for needle in banned:
