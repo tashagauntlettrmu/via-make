@@ -57,6 +57,23 @@ git push -u origin main
 | 局域网 | 手机用 Filza 开 WebDAV，电脑上传；或电脑开共享，手机「文件」→ 连接服务器 |
 | 数据线 | iMazing / 3uTools 的文件管理，把 ipa 放进「文件」App 目录 |
 
+### 如果 Actions 一启动就被 cancelled（没有任何步骤）
+
+这是账号层面的问题，不是代码。按顺序处理：
+
+1. 验证邮箱：https://github.com/settings/emails → Verify。
+2. 回仓库 Actions 页面点 **Re-run jobs**。
+3. 仍是 cancelled：换一个注册时间较久的 GitHub 账号，或用下面的 Codemagic 兜底。
+
+**Codemagic 兜底（仓库里已带 `codemagic.yaml`）：**
+
+1. https://codemagic.io 用 GitHub 登录，授权访问该仓库。
+2. Add application → 选 `via-make` → 选 iOS App（不是 Flutter）。
+3. 它自动识别 `codemagic.yaml` → Start new build。
+4. 构建完成在 Artifacts 下载 `ViaMake-unsigned.ipa`。
+
+免费额度每月 500 分钟 macOS，够用。
+
 记下它在「文件」App 里的位置（例如「我的 iPhone → 下载」）。
 
 ## 第 5 步：TrollStore 安装
