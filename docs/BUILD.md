@@ -28,6 +28,8 @@ open ViaMake.xcodeproj
 
 `.github/workflows/build-ipa.yml` 已就绪，前提是仓库根目录就是 `project.yml` 所在层。
 
+> runner 标签用 `macos-15`：`macos-14` 已被 GitHub 下线，用它会出现「任务启动前就被 cancelled、0 个步骤」。
+
 1. 新建 GitHub 仓库，把 `ViaMake/` 里的**内容**推上去（不要把文件夹再套一层）。
 2. Actions → `build-ipa` → Run workflow。
 3. 3–5 分钟后在 Artifacts 取 `ViaMake-unsigned-ipa`，里面是 `ViaMake-unsigned.ipa`。
