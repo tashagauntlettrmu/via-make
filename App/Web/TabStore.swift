@@ -2,6 +2,7 @@ import Foundation
 import WebKit
 import Combine
 
+@MainActor
 final class BrowserTab: Identifiable, ObservableObject {
     let id = UUID()
     let controller: BrowserController

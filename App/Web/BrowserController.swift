@@ -124,10 +124,11 @@ extension BrowserController: WKNavigationDelegate {
     }
 
     nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        let current = webView.url?.absoluteString ?? ""
         Task { @MainActor in
             self.isLoading = false
             self.progress = 1
-            if let url = webView.url?.absoluteString, !url.isEmpty { self.addressText = url }
+            if !current.isEmpty { self.addressText = current }
         }
     }
 }
@@ -138,7 +139,8 @@ extension BrowserController: WKUIDelegate {
                              for navigationAction: WKNavigationAction,
                              windowFeatures: WKWindowFeatures) -> WKWebView? {
         if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
-            Task { @MainActor in webView.load(URLRequest(url: url)) }
+            let request = URLRequest(url: url)
+            Task { @MainActor in self.webView.load(request) }
         }
         return nil
     }

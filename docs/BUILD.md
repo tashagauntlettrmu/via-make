@@ -57,6 +57,8 @@ open ViaMake.xcodeproj
 | `Multiple commands produce Info.plist` | 同时开了 `GENERATE_INFOPLIST_FILE` | 设为 `NO` |
 | `Signing requires a development team` | 未选 Team | 选 Team |
 | Actions 报 `xcodegen: command not found` | 少了安装步骤 | 确认 `brew install xcodegen` 跑过 |
+| `call to main actor-isolated initializer ... in a synchronous nonisolated context` | 某个类没标 `@MainActor` | 已修（`BrowserTab`）；若再出现，把报错行发我 |
+| `main actor-isolated property cannot be referenced from a nonisolated context` | 同上 | 给对应类型加 `@MainActor` |
 
 ## 5. 首次运行验收
 
