@@ -57,22 +57,45 @@ git push -u origin main
 | 局域网 | 手机用 Filza 开 WebDAV，电脑上传；或电脑开共享，手机「文件」→ 连接服务器 |
 | 数据线 | iMazing / 3uTools 的文件管理，把 ipa 放进「文件」App 目录 |
 
-### 如果 Actions 一启动就被 cancelled（没有任何步骤）
+### 如果 Actions 在启动前就被 cancelled / 仓库返回 403
 
-这是账号层面的问题，不是代码。按顺序处理：
+现象：run 状态是 `cancelled` 且没有任何步骤；`git push` 或 API 返回
 
-1. 验证邮箱：https://github.com/settings/emails → Verify。
-2. 回仓库 Actions 页面点 **Re-run jobs**。
-3. 仍是 cancelled：换一个注册时间较久的 GitHub 账号，或用下面的 Codemagic 兜底。
+```
+Your account is suspended. Please visit https://support.github.com
+```
 
-**Codemagic 兜底（仓库里已带 `codemagic.yaml`）：**
+这是 GitHub 对新账号的自动风控，不是代码问题。三条路：
 
-1. https://codemagic.io 用 GitHub 登录，授权访问该仓库。
-2. Add application → 选 `via-make` → 选 iOS App（不是 Flutter）。
-3. 它自动识别 `codemagic.yaml` → Start new build。
-4. 构建完成在 Artifacts 下载 `ViaMake-unsigned.ipa`。
+**A. 申诉（保留原仓库）**
 
-免费额度每月 500 分钟 macOS，够用。
+1. 打开 https://support.github.com → Contact us → 说明这是个人开发项目。
+2. 通常 1–3 个工作日恢复；恢复后 Actions 直接可用。
+
+**B. 迁到 GitLab + Codemagic（不等申诉，推荐）**
+
+```powershell
+cd C:\Users\Administrator\Documents\Codex\2026-11-30\ios\outputs\ViaMake
+git remote add gitlab https://gitlab.com/你的用户名/via-make.git
+git push -u gitlab main
+```
+
+1. https://gitlab.com 注册 → New project → Create blank project → 名字 `via-make`（不要勾初始化）。
+2. 跑上面的 `git push`（GitLab 用账号密码或 Access Token 都行）。
+3. https://codemagic.io 注册（可用 GitLab 账号登录）→ Add application → 选 GitLab → 选 `via-make`。
+4. 平台会自动读取仓库里的 `codemagic.yaml` → Start new build。
+5. 构建完成 → Artifacts → 下载 `ViaMake-unsigned.ipa`。
+
+免费额度每月 500 分钟 macOS，一次构建约 5–8 分钟。
+
+**C. 借一台 Mac（最快）**
+
+```bash
+brew install xcodegen && cd ViaMake && xcodegen generate
+open ViaMake.xcodeproj
+```
+
+选 Team → ⌘R 装到自己手机，或 Product → Archive → 导出 IPA。
 
 记下它在「文件」App 里的位置（例如「我的 iPhone → 下载」）。
 
