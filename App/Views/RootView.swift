@@ -99,7 +99,25 @@ private struct BrowserStack: View {
                     .progressViewStyle(.linear)
                     .frame(height: 2)
             }
-            WebContainer(webView: controller.webView)
+            ZStack(alignment: .top) {
+                WebContainer(webView: controller.webView)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if let message = controller.loadError {
+                    VStack(spacing: 6) {
+                        Text("页面加载失败")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text(message)
+                            .font(.system(size: 11))
+                            .multilineTextAlignment(.center)
+                            .lineLimit(3)
+                        Button("重试") { controller.reload() }
+                            .font(.system(size: 12, weight: .medium))
+                    }
+                    .padding(12)
+                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .padding(.top, 12)
+                }
+            }
             BottomBar(
                 controller: controller,
                 tabCount: tabCount,

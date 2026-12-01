@@ -13,6 +13,7 @@ final class BrowserController: NSObject, ObservableObject {
     @Published var isLoading: Bool = false
     @Published var canGoBack: Bool = false
     @Published var canGoForward: Bool = false
+    @Published var loadError: String?
 
     private var observations: [NSKeyValueObservation] = []
 
@@ -128,7 +129,33 @@ extension BrowserController: WKNavigationDelegate {
         Task { @MainActor in
             self.isLoading = false
             self.progress = 1
+            self.loadError = nil
             if !current.isEmpty { self.addressText = current }
+        }
+    }
+
+    nonisolated func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        Task { @MainActor in
+            self.isLoading = true
+            self.loadError = nil
+        }
+    }
+
+    nonisolated func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        let message = error.localizedDescription
+        Task { @MainActor in
+            self.isLoading = false
+            self.loadError = message
+        }
+    }
+
+    nonisolated func webView(_ webView: WKWebView,
+                             didFailProvisionalNavigation navigation: WKNavigation!,
+                             withError error: Error) {
+        let message = error.localizedDescription
+        Task { @MainActor in
+            self.isLoading = false
+            self.loadError = message
         }
     }
 }
