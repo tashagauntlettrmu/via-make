@@ -19,13 +19,15 @@ enum Probe {
         try {
           var c = document.createElement("canvas");
           var g = c.getContext("webgl") || c.getContext("experimental-webgl");
-          if (!g) return ["none", "none"];
+          if (!g) return { mv: "none", mr: "none", uv: "none", ur: "none" };
           var ext = g.getExtension("WEBGL_debug_renderer_info");
-          return [
-            String(ext ? g.getParameter(ext.UNMASKED_VENDOR_WEBGL) : g.getParameter(g.VENDOR)),
-            String(ext ? g.getParameter(ext.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER))
-          ];
-        } catch (e) { return ["error", "error"]; }
+          return {
+            mv: String(g.getParameter(g.VENDOR)),
+            mr: String(g.getParameter(g.RENDERER)),
+            uv: String(ext ? g.getParameter(ext.UNMASKED_VENDOR_WEBGL) : "n/a"),
+            ur: String(ext ? g.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "n/a")
+          };
+        } catch (e) { return { mv: "error", mr: "error", uv: "error", ur: "error" }; }
       }
       var v = gl();
       var mq = "n/a";
@@ -44,8 +46,10 @@ enum Probe {
         offset: String(new Date().getTimezoneOffset()),
         viewport: window.innerWidth + "x" + window.innerHeight,
         canvas: canvasSig(),
-        glVendor: v[0],
-        glRenderer: v[1],
+        glMaskedVendor: v.mv,
+        glMaskedRenderer: v.mr,
+        glUnmaskedVendor: v.uv,
+        glUnmaskedRenderer: v.ur,
         mediaQuery: mq,
         ua: navigator.userAgent
       });
@@ -89,13 +93,20 @@ enum SelfCheck {
         rows.append(Row(label: "userAgent", expected: p.userAgent, actual: text("ua"), ok: uaOK))
 
         rows.append(Row(label: "canvas hash", expected: "稳定", actual: text("canvas"), ok: text("canvas") != "error"))
-        rows.append(Row(label: "WebGL vendor", expected: expectedVendor(p), actual: text("glVendor"), ok: true))
+        add("WebGL VENDOR", p.webglVendor, "glMaskedVendor")
+        add("WebGL RENDERER", p.webglRendererDetail, "glMaskedRenderer")
+        add("WebGL unmasked vendor", expectedVendor(p), "glUnmaskedVendor")
+        add("WebGL unmasked renderer", expectedRenderer(p), "glUnmaskedRenderer")
         rows.append(Row(label: "viewport", expected: "≤ screen", actual: text("viewport"), ok: true))
         return rows
     }
 
     static func expectedVendor(_ p: MakeProfile) -> String {
         p.webglMode == "make" ? "Apple " + String(p.canvasSeed, radix: 16) : p.webglVendor
+    }
+
+    static func expectedRenderer(_ p: MakeProfile) -> String {
+        p.webglMode == "make" ? "ANGLE (Apple, \(p.webglRendererDetail))" : p.webglRenderer
     }
 
     static func trimmed(_ value: Double) -> String {

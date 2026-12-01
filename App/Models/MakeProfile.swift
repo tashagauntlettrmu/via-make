@@ -94,6 +94,15 @@ struct MakeProfile: Identifiable, Codable, Hashable {
 
     var homeURL: String = "https://browserleaks.com/canvas"
 
+    /// Sent as the Accept-Language header; must match navigator.languages or
+    /// server-side checks (AdsPower etc.) flag a mismatch.
+    var acceptLanguage: String {
+        guard !languages.isEmpty else { return language }
+        return languages.enumerated().map { index, tag in
+            index == 0 ? tag : "\(tag);q=0.\(max(1, 9 - index))"
+        }.joined(separator: ",")
+    }
+
     var appVersion: String {
         if let range = userAgent.range(of: "Mozilla/5.0 ") {
             return "5.0 " + String(userAgent[range.upperBound...])

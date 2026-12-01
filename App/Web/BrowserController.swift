@@ -149,7 +149,28 @@ extension BrowserController: WKNavigationDelegate {
             decisionHandler(.allow)
             return
         }
-        decisionHandler(["http", "https", "about", "data"].contains(scheme) ? .allow : .cancel)
+        guard ["http", "https", "about", "data"].contains(scheme) else {
+            decisionHandler(.cancel)
+            return
+        }
+
+        // WebKit derives Accept-Language from the system locale, so a spoofed
+        // navigator.languages would not match the header. Re-issue main-frame
+        // navigations with our own header.
+        let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+        if isMainFrame,
+           ["http", "https"].contains(scheme),
+           navigationAction.request.value(forHTTPHeaderField: "Accept-Language") == nil {
+            decisionHandler(.cancel)
+            Task { @MainActor in
+                var request = navigationAction.request
+                request.setValue(self.profile.acceptLanguage, forHTTPHeaderField: "Accept-Language")
+                webView.load(request)
+            }
+            return
+        }
+
+        decisionHandler(.allow)
     }
 
     nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
