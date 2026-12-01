@@ -6,6 +6,7 @@ import Combine
 final class BrowserController: NSObject, ObservableObject {
     let webView: WKWebView
     let profile: MakeProfile
+    private nonisolated let acceptLanguageHeader: String
 
     @Published var addressText: String = ""
     @Published var pageTitle: String = ""
@@ -19,6 +20,7 @@ final class BrowserController: NSObject, ObservableObject {
 
     init(profile: MakeProfile, pool: WKProcessPool) {
         self.profile = profile
+        self.acceptLanguageHeader = profile.acceptLanguage
 
         let config = WKWebViewConfiguration()
         config.processPool = pool
@@ -158,13 +160,20 @@ extension BrowserController: WKNavigationDelegate {
         // navigator.languages would not match the header. Re-issue main-frame
         // navigations with our own header.
         let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+        let currentHeader = (navigationAction.request.value(forHTTPHeaderField: "Accept-Language") ?? "").lowercased()
+        let primary = acceptLanguageHeader.split(separator: ",").first.map { String($0).lowercased() } ?? ""
+        let method = (navigationAction.request.httpMethod ?? "GET").uppercased()
         if isMainFrame,
            ["http", "https"].contains(scheme),
-           navigationAction.request.value(forHTTPHeaderField: "Accept-Language") == nil {
+           !primary.isEmpty,
+           !currentHeader.contains(primary),
+           method == "GET",
+           let url = navigationAction.request.url,
+           LanguageInjector.shared.shouldRewrite(url.absoluteString) {
             decisionHandler(.cancel)
             Task { @MainActor in
                 var request = navigationAction.request
-                request.setValue(self.profile.acceptLanguage, forHTTPHeaderField: "Accept-Language")
+                request.setValue(self.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
                 webView.load(request)
             }
             return
@@ -184,6 +193,9 @@ extension BrowserController: WKNavigationDelegate {
     }
 
     nonisolated func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        if let key = webView.url?.absoluteString {
+            LanguageInjector.shared.finish(key)
+        }
         Task { @MainActor in
             self.isLoading = true
             self.loadError = nil

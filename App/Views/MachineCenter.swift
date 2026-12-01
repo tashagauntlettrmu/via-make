@@ -149,6 +149,7 @@ struct MachineCenter: View {
             param("locale", profile.locale, .web)
             param("language", profile.language, .web)
             param("languages", profile.languages.joined(separator: ","), .web)
+            param("Accept-Language", profile.acceptLanguage, .web, truncated: true)
             param("时区", profile.timezone, .web)
         case .web:
             param("User-Agent", profile.userAgent, .web, truncated: true)

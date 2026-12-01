@@ -49,4 +49,22 @@ enum DeviceCatalog {
         "ko-KR": "ko", "de-DE": "de", "fr-FR": "fr", "es-ES": "es", "pt-BR": "pt",
         "ru-RU": "ru", "ar-AE": "ar", "it-IT": "it"
     ]
+
+    /// Language must follow the timezone, otherwise the profile contradicts itself.
+    static func locale(for timezone: String) -> (locale: String, language: String) {
+        if timezone.hasPrefix("Asia/Seoul") { return ("ko-KR", "ko") }
+        if timezone.hasPrefix("Asia/Tokyo") { return ("ja-JP", "ja") }
+        if timezone.hasPrefix("Asia/Shanghai") { return ("zh-CN", "zh") }
+        if timezone.hasPrefix("Asia/Taipei") { return ("zh-TW", "zh") }
+        if timezone.hasPrefix("Asia/Kolkata") { return ("en-IN", "en") }
+        if timezone.hasPrefix("Asia/Dubai") { return ("ar-AE", "ar") }
+        if timezone.hasPrefix("Asia/Singapore") { return ("en-SG", "en") }
+        if timezone.hasPrefix("Australia/") { return ("en-AU", "en") }
+        if timezone.hasPrefix("Europe/London") { return ("en-GB", "en") }
+        if timezone.hasPrefix("Europe/Berlin") { return ("de-DE", "de") }
+        if timezone.hasPrefix("Europe/Paris") { return ("fr-FR", "fr") }
+        if timezone.hasPrefix("Europe/Moscow") { return ("ru-RU", "ru") }
+        if timezone.hasPrefix("America/Sao_Paulo") { return ("pt-BR", "pt") }
+        return ("en-US", "en")
+    }
 }

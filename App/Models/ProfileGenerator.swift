@@ -6,8 +6,9 @@ enum ProfileGenerator {
         let device = (isPad ? DeviceCatalog.pads : DeviceCatalog.phones).randomElement()!
         let version = DeviceCatalog.versions.randomElement()!
         let tz = DeviceCatalog.timezones.randomElement()!
-        let locale = Array(DeviceCatalog.localeLanguage.keys).sorted().randomElement()!
-        let lang = DeviceCatalog.localeLanguage[locale] ?? "en"
+        let region = DeviceCatalog.locale(for: tz)
+        let locale = region.locale
+        let lang = region.language
 
         var p = MakeProfile()
         p.name = name ?? "\(device.name) · iOS \(version)"
