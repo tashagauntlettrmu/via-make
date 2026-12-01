@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var showTabGrid = false
     @State private var showEditor = false
     @State private var showMachine = false
+    @State private var showScanner = false
     @State private var showReport = false
     @State private var rows: [SelfCheck.Row] = []
 
@@ -21,6 +22,7 @@ struct RootView: View {
                     tabCount: tabs.tabs.count,
                     onTabs: { showTabGrid = true },
                     onMachine: { showMachine = true },
+                    onScan: { showScanner = true },
                     onMenu: { showMenu = true }
                 )
             } else {
@@ -71,6 +73,14 @@ struct RootView: View {
         .sheet(isPresented: $showReport) {
             DiagnosticsView(rows: rows)
         }
+        .sheet(isPresented: $showScanner) {
+            ScannerView { code in
+                showScanner = false
+                if let tab = tabs.current {
+                    tab.controller.submit(code)
+                }
+            }
+        }
     }
 
     private func runSelfCheck() {
@@ -89,11 +99,12 @@ private struct BrowserStack: View {
     let tabCount: Int
     let onTabs: () -> Void
     let onMachine: () -> Void
+    let onScan: () -> Void
     let onMenu: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
-            AddressBar(controller: controller)
+            AddressBar(controller: controller, onScan: onScan)
             if controller.isLoading {
                 ProgressView(value: min(max(controller.progress, 0), 1))
                     .progressViewStyle(.linear)
@@ -136,6 +147,7 @@ private struct BrowserStack: View {
 
 private struct AddressBar: View {
     @ObservedObject var controller: BrowserController
+    let onScan: () -> Void
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -166,6 +178,11 @@ private struct AddressBar: View {
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
+            }
+            Button(action: onScan) {
+                Image(systemName: "qrcode.viewfinder")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 12)

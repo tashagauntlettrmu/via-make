@@ -6,6 +6,7 @@
 
 - **Via 式 UI**：顶部胶囊地址栏、底部四项工具条、标签页网格、菜单面板。
 - **改机中心**（`⋯ → 改机中心`）：身份 / 硬件 / 网络 / 定位 / 语言时区 / Web / 注入 七组参数逐项展示，每项带 `Web / 原生 / 混合` 徽章；分组可加锁，"换一台"时锁定项保持不变；顶部是自洽度评分与冲突列表。
+- **扫一扫**：地址栏右侧扫码图标，全屏取景、手电筒、自动识别二维码/条码，识别到网址直接打开，纯文本转搜索。
 - **每次启动新指纹**：`nonPersistent` 存储，冷启动即丢弃 Cookie / localStorage / 缓存；随机指纹生成器从成套设备族里抽参数（机型↔屏幕↔核心↔UA 自洽）。
 - **Make 参数对齐**：Serial / IOPlatformUUID / IDFV / IDFA / OpenUDID / 电量 / 磁盘 / 亮度 / 音量 / MAC / SSID / BSSID / RSSI / 运营商 MCC-MNC-ISO / 经纬度 / Locale / TimeZone / 机型表 / 版本表，全部进配置模型与编辑器。
 - **Web 层**：Canvas 复刻 Make 的 `EP_DW_WEBF_191` 公式；WebGL 复刻 `Apple <hex(seed)>` / `ANGLE (Apple, …)`；另外补 navigator 全字段、时区（含夏令时）、屏幕、Audio、WebRTC 阻断、UA-CH、`[native code]` 伪装。
