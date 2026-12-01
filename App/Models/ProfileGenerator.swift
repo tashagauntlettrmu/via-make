@@ -46,10 +46,14 @@ enum ProfileGenerator {
         p.macWLAN = MakeProfile.randomMAC()
         p.bssid = MakeProfile.randomMAC()
         p.wifiRSSI = Int.random(in: -78 ... -42)
-        p.canvasSeed = [4, 8, 12, 16, 20, 24, 28, 32].randomElement()!
+        // Make's formula only touches pixels when seed % 4 == 0; keep 64 options
+        // so switching profiles visibly changes vendor strings too.
+        p.canvasSeed = Int.random(in: 0...63) * 4
         p.canvasOffset = Int.random(in: 1...9)
         p.audioSeed = UUID().uuidString
-        p.webglRendererDetail = isPad ? "Apple A12Z GPU" : "Apple A15 GPU"
+        p.webglVendor = "Apple Inc."
+        p.webglRenderer = "Apple GPU"
+        p.webglRendererDetail = device.gpu
         p.updatedAt = Date()
         return p
     }

@@ -94,6 +94,7 @@ final class ProfileStore: ObservableObject {
         guard var array = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
         for index in array.indices {
             if array[index]["ephemeral"] == nil { array[index]["ephemeral"] = true }
+            if array[index]["autoWipeStorage"] == nil { array[index]["autoWipeStorage"] = true }
             if array[index]["locked"] == nil { array[index]["locked"] = [String]() }
         }
         guard let patched = try? JSONSerialization.data(withJSONObject: array) else { return nil }

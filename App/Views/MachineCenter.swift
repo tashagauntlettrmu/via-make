@@ -216,6 +216,14 @@ struct MachineCenter: View {
                     store.update(next)
                 }
             ))
+            Toggle("每次启动清空站点数据", isOn: Binding(
+                get: { profile.autoWipeStorage },
+                set: { value in
+                    var next = profile
+                    next.autoWipeStorage = value
+                    store.update(next)
+                }
+            ))
             Text(profile.ephemeral
                  ? "冷启动时整机指纹重新生成，锁定的分组保持不变。"
                  : "当前指纹固定，适合需要保持登录态的场景。")
@@ -239,18 +247,11 @@ struct MachineCenter: View {
                 Label("新建一套随机指纹", systemImage: "plus.circle")
             }
             Button {
-                Task { await clearSiteData() }
+                Task { await SiteData.clearAll() }
             } label: {
                 Label("清空站点数据", systemImage: "trash")
             }
         }
-    }
-
-    private func clearSiteData() async {
-        let store = WKWebsiteDataStore.default()
-        let types = WKWebsiteDataStore.allWebsiteDataTypes()
-        let records = await store.dataRecords(ofTypes: types)
-        await store.removeData(ofTypes: types, for: records)
     }
 
     private func toggleLock(_ section: MachineSection) {

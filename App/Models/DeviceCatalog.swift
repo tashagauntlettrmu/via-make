@@ -8,27 +8,28 @@ struct DeviceModel {
     let scale: Double
     let cores: Int
     let memory: Int
+    let gpu: String
 }
 
 enum DeviceCatalog {
     // Launch-day screen points per model; enough spread for coherent identities.
     static let phones: [DeviceModel] = [
-        .init(name: "iPhone 14 Pro", product: "iPhone15,2", width: 393, height: 852, scale: 3, cores: 6, memory: 6),
-        .init(name: "iPhone 14 Pro Max", product: "iPhone15,3", width: 430, height: 932, scale: 3, cores: 6, memory: 6),
-        .init(name: "iPhone 14", product: "iPhone14,7", width: 390, height: 844, scale: 3, cores: 6, memory: 6),
-        .init(name: "iPhone 13", product: "iPhone14,5", width: 390, height: 844, scale: 3, cores: 6, memory: 4),
-        .init(name: "iPhone 13 mini", product: "iPhone14,4", width: 375, height: 812, scale: 3, cores: 6, memory: 4),
-        .init(name: "iPhone 12", product: "iPhone13,2", width: 390, height: 844, scale: 3, cores: 6, memory: 4),
-        .init(name: "iPhone SE (3rd)", product: "iPhone14,6", width: 375, height: 667, scale: 2, cores: 6, memory: 4),
-        .init(name: "iPhone 11", product: "iPhone12,1", width: 414, height: 896, scale: 2, cores: 6, memory: 4),
-        .init(name: "iPhone XR", product: "iPhone11,8", width: 414, height: 896, scale: 2, cores: 6, memory: 3),
-        .init(name: "iPhone 8", product: "iPhone10,1", width: 375, height: 667, scale: 2, cores: 6, memory: 2)
+        .init(name: "iPhone 14 Pro", product: "iPhone15,2", width: 393, height: 852, scale: 3, cores: 6, memory: 6, gpu: "Apple A16 GPU"),
+        .init(name: "iPhone 14 Pro Max", product: "iPhone15,3", width: 430, height: 932, scale: 3, cores: 6, memory: 6, gpu: "Apple A16 GPU"),
+        .init(name: "iPhone 14", product: "iPhone14,7", width: 390, height: 844, scale: 3, cores: 6, memory: 6, gpu: "Apple A15 GPU"),
+        .init(name: "iPhone 13", product: "iPhone14,5", width: 390, height: 844, scale: 3, cores: 6, memory: 4, gpu: "Apple A15 GPU"),
+        .init(name: "iPhone 13 mini", product: "iPhone14,4", width: 375, height: 812, scale: 3, cores: 6, memory: 4, gpu: "Apple A15 GPU"),
+        .init(name: "iPhone 12", product: "iPhone13,2", width: 390, height: 844, scale: 3, cores: 6, memory: 4, gpu: "Apple A14 GPU"),
+        .init(name: "iPhone SE (3rd)", product: "iPhone14,6", width: 375, height: 667, scale: 2, cores: 6, memory: 4, gpu: "Apple A15 GPU"),
+        .init(name: "iPhone 11", product: "iPhone12,1", width: 414, height: 896, scale: 2, cores: 6, memory: 4, gpu: "Apple A13 GPU"),
+        .init(name: "iPhone XR", product: "iPhone11,8", width: 414, height: 896, scale: 2, cores: 6, memory: 3, gpu: "Apple A12 GPU"),
+        .init(name: "iPhone 8", product: "iPhone10,1", width: 375, height: 667, scale: 2, cores: 6, memory: 2, gpu: "Apple A11 GPU")
     ]
 
     static let pads: [DeviceModel] = [
-        .init(name: "iPad Pro 12.9", product: "iPad13,8", width: 1024, height: 1366, scale: 2, cores: 8, memory: 8),
-        .init(name: "iPad Air 5", product: "iPad13,16", width: 820, height: 1180, scale: 2, cores: 8, memory: 8),
-        .init(name: "iPad mini 6", product: "iPad14,1", width: 744, height: 1133, scale: 2, cores: 6, memory: 4)
+        .init(name: "iPad Pro 12.9", product: "iPad13,8", width: 1024, height: 1366, scale: 2, cores: 8, memory: 8, gpu: "Apple M1 GPU"),
+        .init(name: "iPad Air 5", product: "iPad13,16", width: 820, height: 1180, scale: 2, cores: 8, memory: 8, gpu: "Apple M1 GPU"),
+        .init(name: "iPad mini 6", product: "iPad14,1", width: 744, height: 1133, scale: 2, cores: 6, memory: 4, gpu: "Apple A15 GPU")
     ]
 
     static let versions: [String] = [

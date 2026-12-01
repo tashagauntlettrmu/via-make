@@ -6,6 +6,7 @@ struct MakeProfile: Identifiable, Codable, Hashable {
     var updatedAt: Date = Date()
     var pinned: Bool = false
     var ephemeral: Bool = true
+    var autoWipeStorage: Bool = true
     var locked: [String] = []
 
     // identity (Make: SerialNumber / IOPlatformUUID / IDFV / IDFA / OpenUDID)

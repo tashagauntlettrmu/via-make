@@ -409,6 +409,10 @@
         var patched = function getParameter(k) {
           if (k === 37445) return glMode === "make" ? "Apple " + glSeed.toString(16) : P.webglVendor;
           if (k === 37446) return glMode === "make" ? "ANGLE (Apple, " + (P.webglRendererDetail || "Apple GPU") + ")" : P.webglRenderer;
+          if (glMode === "custom") {
+            if (k === 7936) return P.webglVendor;
+            if (k === 7937) return P.webglRenderer;
+          }
           return real.call(this, k);
         };
         proxies.set(patched, real);

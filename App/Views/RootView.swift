@@ -31,8 +31,15 @@ struct RootView: View {
             }
         }
         .onAppear {
-            if tabs.tabs.isEmpty {
-                tabs.reset(with: store.selected ?? ProfileGenerator.generate())
+            guard tabs.tabs.isEmpty else { return }
+            let profile = store.selected ?? ProfileGenerator.generate()
+            if profile.autoWipeStorage {
+                Task {
+                    await SiteData.clearAll()
+                    tabs.reset(with: profile)
+                }
+            } else {
+                tabs.reset(with: profile)
             }
         }
         .onChange(of: store.selectedID) { _ in
