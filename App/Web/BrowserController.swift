@@ -43,6 +43,22 @@ final class BrowserController: NSObject, ObservableObject {
         if let url = Self.normalize(profile.homeURL) {
             webView.load(URLRequest(url: url))
         }
+        startWatchdog()
+    }
+
+    /// If nothing starts loading within 8s, or loading never finishes, surface it
+    /// instead of leaving a silent white screen.
+    private func startWatchdog() {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            guard let self else { return }
+            if self.loadError != nil { return }
+            if self.webView.url == nil {
+                self.loadError = "未开始加载：WebView 可能没有拿到尺寸，或请求被系统拦截"
+            } else if self.isLoading {
+                self.loadError = "加载超过 8 秒仍无响应：\(self.webView.url?.absoluteString ?? "")"
+            }
+        }
     }
 
     private func observe() {
