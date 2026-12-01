@@ -4,14 +4,14 @@ enum ProfileGenerator {
     /// Rolls a new fingerprint inside the pools defined by `rules`.
     /// Every value is coherent: version is capped by the model's last supported
     /// iOS, language follows the rolled timezone.
-    static func generate(rules: RandomRules = RandomRules(), name: String? = nil) -> MakeProfile {
+    static func generate(rules: RandomRules = RandomRules(), name: String? = nil, geo: GeoFix? = nil) -> MakeProfile {
         let modelNames = rules.models
         let pickedName = modelNames.randomElement() ?? "iPhone 13"
         let device = DeviceCatalog.model(named: pickedName) ?? DeviceCatalog.phones[0]
 
         let versions = rules.versions(for: device)
         let version = versions.randomElement() ?? "18.6"
-        let timezone = rules.timezones.randomElement() ?? "America/New_York"
+        let timezone = geo?.timezone ?? rules.timezones.randomElement() ?? "America/New_York"
         let region = DeviceCatalog.locale(for: timezone)
 
         var p = MakeProfile()
@@ -51,6 +51,22 @@ enum ProfileGenerator {
         p.macWLAN = MakeProfile.randomMAC()
         p.bssid = MakeProfile.randomMAC()
         p.wifiRSSI = Int.random(in: -78 ... -42)
+        let carrierName = rules.carriers.randomElement() ?? "Verizon"
+        let carrier = DeviceCatalog.carriers.first { $0.name == carrierName } ?? DeviceCatalog.carriers[0]
+        p.carrierName = carrier.name
+        p.carrierMCC = carrier.mcc
+        p.carrierMNC = carrier.mnc
+        p.carrierISO = "us"
+        p.ssid = rules.wifiNames.randomElement() ?? "Xfinity WiFi"
+        if let geo {
+            p.latitude = geo.latitude
+            p.longitude = geo.longitude
+            p.countryScene = geo.countryCode
+        } else {
+            p.latitude = 40.7128 + Double.random(in: -0.15...0.15)
+            p.longitude = -74.0060 + Double.random(in: -0.18...0.18)
+            p.countryScene = "US"
+        }
 
         let seedStep = 4
         let low = (rules.seedRange.lowerBound / seedStep) * seedStep

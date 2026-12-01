@@ -59,8 +59,19 @@ final class ProfileStore: ObservableObject {
 
     /// New fingerprint on every cold start; locked sections survive.
     func regenerateSelected() {
+        regenerateSelected(geo: nil)
+    }
+
+    /// "Follow IP": resolve the exit IP first, then roll the rest around it.
+    func regenerateSelectedFollowingIP() async {
         guard let base = selected else { return }
-        var fresh = LockMerge.apply(from: base, to: ProfileGenerator.generate(rules: base.rules))
+        let geo = base.rules.followIP ? await IPLocator.locate(offsetKm: base.rules.ipOffsetKm) : nil
+        regenerateSelected(geo: geo)
+    }
+
+    private func regenerateSelected(geo: GeoFix?) {
+        guard let base = selected else { return }
+        var fresh = LockMerge.apply(from: base, to: ProfileGenerator.generate(rules: base.rules, geo: geo))
         fresh.id = base.id
         fresh.name = base.name
         fresh.pinned = base.pinned

@@ -90,54 +90,28 @@ enum DeviceCatalog {
         "America/New_York",
         "America/Chicago",
         "America/Denver",
+        "America/Phoenix",
         "America/Los_Angeles",
-        "America/Sao_Paulo",
-        "Europe/London",
-        "Europe/Berlin",
-        "Europe/Paris",
-        "Europe/Moscow",
-        "Asia/Dubai",
-        "Asia/Kolkata",
-        "Asia/Shanghai",
-        "Asia/Tokyo",
-        "Asia/Seoul",
-        "Asia/Singapore",
-        "Australia/Sydney",
+        "America/Anchorage",
+        "Pacific/Honolulu",
     ]
 
-    static let locales: [String] = [
-        "en-US",
-        "en-GB",
-        "en-AU",
-        "en-IN",
-        "en-SG",
-        "ja-JP",
-        "zh-CN",
-        "zh-TW",
-        "ko-KR",
-        "de-DE",
-        "fr-FR",
-        "es-ES",
-        "pt-BR",
-        "ru-RU",
-        "ar-AE",
-        "it-IT",
+    /// US carriers only, matching the phone models above.
+    static let carriers: [(name: String, mcc: String, mnc: String)] = [
+        ("Verizon", "311", "480"),
+        ("AT&T", "310", "410"),
+        ("T-Mobile", "310", "260"),
+        ("US Cellular", "311", "580")
     ]
+
+    static let wifiNames: [String] = [
+        "Xfinity WiFi", "SpectrumWiFi", "NETGEAR57", "Linksys04062",
+        "ATT-WIFI-2A4F", "Verizon_5G_HOME", "HOME-9C31", "TP-Link_8F2A"
+    ]
+
+    static let locales: [String] = ["en-US"]
 
     static func locale(for timezone: String) -> (locale: String, language: String) {
-        if timezone.hasPrefix("Asia/Seoul") { return ("ko-KR", "ko") }
-        if timezone.hasPrefix("Asia/Tokyo") { return ("ja-JP", "ja") }
-        if timezone.hasPrefix("Asia/Shanghai") { return ("zh-CN", "zh") }
-        if timezone.hasPrefix("Asia/Taipei") { return ("zh-TW", "zh") }
-        if timezone.hasPrefix("Asia/Kolkata") { return ("en-IN", "en") }
-        if timezone.hasPrefix("Asia/Dubai") { return ("ar-AE", "ar") }
-        if timezone.hasPrefix("Asia/Singapore") { return ("en-SG", "en") }
-        if timezone.hasPrefix("Australia/") { return ("en-AU", "en") }
-        if timezone.hasPrefix("Europe/London") { return ("en-GB", "en") }
-        if timezone.hasPrefix("Europe/Berlin") { return ("de-DE", "de") }
-        if timezone.hasPrefix("Europe/Paris") { return ("fr-FR", "fr") }
-        if timezone.hasPrefix("Europe/Moscow") { return ("ru-RU", "ru") }
-        if timezone.hasPrefix("America/Sao_Paulo") { return ("pt-BR", "pt") }
         return ("en-US", "en")
     }
 

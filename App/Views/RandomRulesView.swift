@@ -11,63 +11,52 @@ struct RandomRulesView: View {
     var body: some View {
         Form {
             Section {
-                Text("空池 = 全部可选。选中的项目才会被抽到。")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                poolHeader(
-                    title: "机型池",
-                    all: DeviceCatalog.modelNames,
-                    selected: $draft.rules.modelPool
-                )
-                ForEach(DeviceCatalog.modelNames, id: \.self) { name in
-                    toggleRow(name, selected: $draft.rules.modelPool)
-                }
+                Toggle("跟随 IP 定位", isOn: $draft.rules.followIP)
+                Stepper("偏移半径 \(draft.rules.ipOffsetKm) km",
+                        value: $draft.rules.ipOffsetKm, in: 0...200, step: 5)
             } header: {
-                Text("机型（\(draft.rules.modelPool.isEmpty ? "全部" : "\(draft.rules.modelPool.count) 个")）")
-            }
-
-            Section {
-                poolHeader(
-                    title: "版本池",
-                    all: DeviceCatalog.versions,
-                    selected: $draft.rules.versionPool
-                )
-                ForEach(DeviceCatalog.versions, id: \.self) { version in
-                    toggleRow(version, selected: $draft.rules.versionPool)
-                }
-            } header: {
-                Text("系统版本（\(draft.rules.versionPool.isEmpty ? "全部" : "\(draft.rules.versionPool.count) 个")）")
+                Text("定位")
             } footer: {
-                Text("生成时会自动过滤掉机型不支持的版本。")
+                Text("开启后，换机先查出口 IP：按城市推导时区与坐标，再在半径内随机偏移。关闭则从时区池里抽。")
             }
 
-            Section {
-                poolHeader(
-                    title: "时区池",
-                    all: DeviceCatalog.timezones,
-                    selected: $draft.rules.timezonePool
-                )
-                ForEach(DeviceCatalog.timezones, id: \.self) { tz in
-                    toggleRow(tz, selected: $draft.rules.timezonePool)
-                }
-            } header: {
-                Text("时区（\(draft.rules.timezonePool.isEmpty ? "全部" : "\(draft.rules.timezonePool.count) 个")）")
-            } footer: {
-                Text("语言会跟随时区推导，保证 navigator 与 Accept-Language 一致。")
-            }
+            poolSection(
+                title: "机型",
+                all: DeviceCatalog.modelNames,
+                selection: $draft.rules.modelPool
+            )
+            poolSection(
+                title: "系统版本",
+                all: DeviceCatalog.versions,
+                selection: $draft.rules.versionPool,
+                footer: "生成时会按机型支持的最高 iOS 自动过滤。"
+            )
+            poolSection(
+                title: "运营商",
+                all: DeviceCatalog.carriers.map { $0.name },
+                selection: $draft.rules.carrierPool
+            )
+            poolSection(
+                title: "Wi-Fi 名称",
+                all: DeviceCatalog.wifiNames,
+                selection: $draft.rules.wifiPool
+            )
+            poolSection(
+                title: "时区",
+                all: DeviceCatalog.timezones,
+                selection: $draft.rules.timezonePool,
+                footer: "仅「跟随 IP」关闭时使用；语言固定 en-US。"
+            )
 
             Section {
-                Stepper("最小种子 \(draft.rules.canvasSeedMin)",
+                Stepper("最小 \(draft.rules.canvasSeedMin)",
                         value: $draft.rules.canvasSeedMin, in: 0...252, step: 4)
-                Stepper("最大种子 \(draft.rules.canvasSeedMax)",
+                Stepper("最大 \(draft.rules.canvasSeedMax)",
                         value: $draft.rules.canvasSeedMax, in: 0...252, step: 4)
             } header: {
                 Text("Canvas / WebGL 种子范围")
             } footer: {
-                Text("Make 公式要求种子是 4 的倍数，范围会向下取整到 4 的倍数。")
+                Text("Make 公式要求 4 的倍数，范围向下取整。")
             }
         }
         .navigationTitle("随机参数规则")
@@ -75,36 +64,46 @@ struct RandomRulesView: View {
         .onDisappear { store.update(draft) }
     }
 
-    private func poolHeader(title: String, all: [String], selected: Binding<[String]>) -> some View {
-        HStack(spacing: 12) {
-            Button("全选") { selected.wrappedValue = all }
-                .font(.system(size: 12))
-            Button("清空") { selected.wrappedValue = [] }
-                .font(.system(size: 12))
-            Spacer()
-        }
-        .buttonStyle(.borderless)
-    }
-
-    private func toggleRow(_ value: String, selected: Binding<[String]>) -> some View {
-        Button {
-            if let index = selected.wrappedValue.firstIndex(of: value) {
-                selected.wrappedValue.remove(at: index)
-            } else {
-                selected.wrappedValue.append(value)
-            }
-        } label: {
-            HStack {
-                Text(value)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.primary)
+    private func poolSection(title: String,
+                             all: [String],
+                             selection: Binding<[String]>,
+                             footer: String? = nil) -> some View {
+        Section {
+            HStack(spacing: 14) {
+                Button("全选") { selection.wrappedValue = all }
+                    .font(.system(size: 12))
+                Button("清空") { selection.wrappedValue = [] }
+                    .font(.system(size: 12))
                 Spacer()
-                if selected.wrappedValue.contains(value) {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
+                Text(selection.wrappedValue.isEmpty ? "全部" : "\(selection.wrappedValue.count) 项")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.borderless)
+
+            ForEach(all, id: \.self) { value in
+                Button {
+                    if let index = selection.wrappedValue.firstIndex(of: value) {
+                        selection.wrappedValue.remove(at: index)
+                    } else {
+                        selection.wrappedValue.append(value)
+                    }
+                } label: {
+                    HStack {
+                        Text(value).font(.system(size: 13)).foregroundStyle(.primary)
+                        Spacer()
+                        if selection.wrappedValue.contains(value) {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(Color.accentColor)
+                        }
+                    }
                 }
             }
+        } header: {
+            Text(title)
+        } footer: {
+            if let footer { Text(footer) }
         }
     }
 }

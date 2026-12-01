@@ -421,7 +421,33 @@
           return real.call(this, k);
         };
         proxies.set(patched, real);
-        proto.getParameter = patched;
+        try {
+          Object.defineProperty(proto, "getParameter", {
+            value: patched, writable: true, configurable: true, enumerable: false
+          });
+        } catch (e) {
+          try { proto.getParameter = patched; } catch (e2) {}
+        }
+
+        // Some WebKit builds hide WEBGL_debug_renderer_info; synthesise it so
+        // checkers do not silently fall back to the constant masked strings.
+        var realExt = proto.getExtension;
+        if (realExt) {
+          var patchedExt = function getExtension(name) {
+            var out = realExt.apply(this, arguments);
+            var key = String(name || "").toUpperCase();
+            if (!out && key.indexOf("DEBUG_RENDERER_INFO") >= 0) {
+              return { UNMASKED_VENDOR_WEBGL: 37445, UNMASKED_RENDERER_WEBGL: 37446 };
+            }
+            return out;
+          };
+          proxies.set(patchedExt, realExt);
+          try {
+            Object.defineProperty(proto, "getExtension", {
+              value: patchedExt, writable: true, configurable: true, enumerable: false
+            });
+          } catch (e) {}
+        }
       };
       patchGL(window.WebGLRenderingContext && WebGLRenderingContext.prototype);
       patchGL(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype);
