@@ -116,6 +116,16 @@ final class BrowserController: NSObject, ObservableObject {
     func reload() { webView.reload() }
     func stop() { webView.stopLoading() }
 
+    /// Called when the app returns to foreground: quietly revive a dead page.
+    func recoverIfNeeded() {
+        guard !isLoading else { return }
+        if webView.url == nil {
+            if let url = Self.normalize(profile.homeURL) { webView.load(URLRequest(url: url)) }
+        } else if (webView.title ?? "").isEmpty {
+            webView.reload()
+        }
+    }
+
     func probe() async -> [SelfCheck.Row] {
         let raw = try? await webView.evaluateJavaScript(Probe.script)
         guard let json = raw as? String, let data = json.data(using: .utf8) else {
@@ -172,6 +182,15 @@ extension BrowserController: WKNavigationDelegate {
         Task { @MainActor in
             self.isLoading = false
             self.loadError = message
+        }
+    }
+
+    /// WebContent was killed (memory pressure / watchdog). Reload instead of
+    /// leaving the user on a dead white page.
+    nonisolated func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        Task { @MainActor in
+            self.loadError = nil
+            self.webView.reload()
         }
     }
 }

@@ -222,9 +222,12 @@
     try { Object.defineProperty(patchedMedia, "length", { value: window.matchMedia.length, configurable: true }); } catch (e) {}
     try { window.matchMedia = patchedMedia; } catch (e) {}
 
+    var seen = 0;
     function rewriteRules(rules) {
       if (!rules) return;
       for (var i = 0; i < rules.length; i++) {
+        if (seen > 5000) return;
+        seen++;
         var rule = rules[i];
         try {
           if (rule.type === 4 && rule.media && rule.media.mediaText) {
@@ -238,23 +241,30 @@
       }
     }
     function rewriteSheets() {
+      seen = 0;
       var sheets = document.styleSheets;
       for (var i = 0; i < sheets.length; i++) {
         try { rewriteRules(sheets[i].cssRules); } catch (e) {}
       }
     }
+    // Throttled: rewriting on every getComputedStyle call can stall heavy pages
+    // long enough for the WebContent watchdog to kill the process.
+    var lastRewrite = 0;
+    function rewriteThrottled() {
+      var now = Date.now();
+      if (now - lastRewrite < 800) return;
+      lastRewrite = now;
+      try { rewriteSheets(); } catch (e) {}
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rewriteThrottled);
+    else rewriteThrottled();
+    window.addEventListener("load", rewriteThrottled);
     try {
-      var realComputed = window.getComputedStyle;
-      var patchedComputed = function getComputedStyle(el, pseudo) {
-        try { rewriteSheets(); } catch (e) {}
-        return realComputed.call(this, el, pseudo);
-      };
-      proxies.set(patchedComputed, realComputed);
-      window.getComputedStyle = patchedComputed;
+      new MutationObserver(rewriteThrottled).observe(document.documentElement || document, {
+        childList: true,
+        subtree: true
+      });
     } catch (e) {}
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rewriteSheets);
-    else rewriteSheets();
-    window.addEventListener("load", rewriteSheets);
   })();
 
   // ---------------- timezone ----------------

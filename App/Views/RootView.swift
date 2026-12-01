@@ -4,6 +4,7 @@ import UIKit
 
 struct RootView: View {
     @EnvironmentObject private var store: ProfileStore
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var tabs = TabStore()
 
     @State private var showMenu = false
@@ -39,6 +40,9 @@ struct RootView: View {
         }
         .onChange(of: store.selected?.updatedAt) { _ in
             if let profile = store.selected { tabs.reset(with: profile) }
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { tabs.current?.controller.recoverIfNeeded() }
         }
         .sheet(isPresented: $showTabGrid) {
             TabGrid(store: tabs, isPresented: $showTabGrid)
