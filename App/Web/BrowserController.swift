@@ -23,7 +23,9 @@ final class BrowserController: NSObject, ObservableObject {
         let config = WKWebViewConfiguration()
         config.processPool = pool
         config.defaultWebpagePreferences.allowsContentJavaScript = true
-        config.websiteDataStore = .nonPersistent()
+        // A non-persistent store makes localStorage / IndexedDB behave like
+        // Safari private browsing, which anti-detect scripts flag.
+        config.websiteDataStore = .default()
 
         let controller = WKUserContentController()
         let script = WebPayload.userScript(for: profile)

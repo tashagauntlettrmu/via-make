@@ -354,18 +354,32 @@
       proxies.set(patchedGet, realGet);
       CanvasRenderingContext2D.prototype.getImageData = patchedGet;
 
-      function repaint(canvas) {
+      // Never mutate the source canvas: noise goes onto a copy so repeated
+      // toDataURL() calls stay stable and getImageData() stays consistent.
+      function snapshot(canvas) {
         try {
+          var w = canvas.width, h = canvas.height;
+          if (!w || !h) return null;
           var ctx = canvas.getContext("2d");
-          if (!ctx || !canvas.width) return;
-          var img = realGet.call(ctx, 0, 0, canvas.width, canvas.height);
-          perturb(img.data, canvas.width, canvas.height);
-          ctx.putImageData(img, 0, 0);
-        } catch (e) {}
+          if (!ctx) return null;
+          var img = realGet.call(ctx, 0, 0, w, h);
+          perturb(img.data, w, h);
+          var copy = document.createElement("canvas");
+          copy.width = w;
+          copy.height = h;
+          var cctx = copy.getContext("2d");
+          if (!cctx) return null;
+          cctx.putImageData(img, 0, 0);
+          return copy;
+        } catch (e) {
+          return null;
+        }
       }
+
       var realURL = HTMLCanvasElement.prototype.toDataURL;
       var patchedURL = function toDataURL() {
-        repaint(this);
+        var copy = snapshot(this);
+        if (copy) return realURL.apply(copy, arguments);
         return realURL.apply(this, arguments);
       };
       proxies.set(patchedURL, realURL);
@@ -374,7 +388,8 @@
       if (HTMLCanvasElement.prototype.toBlob) {
         var realBlob = HTMLCanvasElement.prototype.toBlob;
         var patchedBlob = function toBlob() {
-          repaint(this);
+          var copy = snapshot(this);
+          if (copy) return realBlob.apply(copy, arguments);
           return realBlob.apply(this, arguments);
         };
         proxies.set(patchedBlob, realBlob);

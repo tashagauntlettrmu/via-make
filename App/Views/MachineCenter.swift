@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 
 struct MachineCenter: View {
     @EnvironmentObject private var store: ProfileStore
@@ -237,7 +238,19 @@ struct MachineCenter: View {
             } label: {
                 Label("新建一套随机指纹", systemImage: "plus.circle")
             }
+            Button {
+                Task { await clearSiteData() }
+            } label: {
+                Label("清空站点数据", systemImage: "trash")
+            }
         }
+    }
+
+    private func clearSiteData() async {
+        let store = WKWebsiteDataStore.default()
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        let records = await store.dataRecords(ofTypes: types)
+        await store.removeData(ofTypes: types, for: records)
     }
 
     private func toggleLock(_ section: MachineSection) {

@@ -197,6 +197,16 @@ check("canvas.divergence",
   !== vm.runInContext(`(function(){var c=document.createElement("canvas");c.width=40;c.height=10;return c.toDataURL()})()`, div),
   true);
 
+// Same canvas, two calls: noise must not accumulate.
+check("canvas.stableAcrossCalls",
+  vm.runInContext(`(function(){
+    var c = document.createElement("canvas"); c.width = 40; c.height = 10;
+    var a = c.toDataURL();
+    var b = c.toDataURL();
+    return a === b;
+  })()`, ctx),
+  true);
+
 const idfa = run(Object.assign({}, base, { id: "c", injectIDFA: true, idfa: "A1B2C3D4", idfaExtra: true }));
 vm.runInContext(`(function(){var x=new XMLHttpRequest();x.open("POST","/a");x.send(JSON.stringify({a:1}));})()`, idfa);
 check("idfa.json", JSON.parse(idfa.__sent[0]).idfa, "A1B2C3D4");
