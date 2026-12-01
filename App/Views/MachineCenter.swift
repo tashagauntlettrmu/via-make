@@ -35,6 +35,7 @@ struct MachineCenter: View {
                     }
                 }
                 lifecycle
+                rulesSection
                 footer
             }
             .navigationTitle("改机中心")
@@ -233,6 +234,32 @@ struct MachineCenter: View {
         } header: {
             Text("生命周期")
         }
+    }
+
+    private var rulesSection: some View {
+        Section {
+            NavigationLink(destination: RandomRulesView(profile: profile).environmentObject(store)) {
+                HStack {
+                    Label("随机参数规则", systemImage: "dice")
+                    Spacer()
+                    Text(rulesSummary)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("改机规则")
+        } footer: {
+            Text("空池表示全部可选；「换一台」只会在选中的机型 / 版本 / 时区里抽。")
+        }
+    }
+
+    private var rulesSummary: String {
+        let r = profile.rules
+        let m = r.modelPool.isEmpty ? "全部机型" : "\(r.modelPool.count) 机型"
+        let v = r.versionPool.isEmpty ? "全部版本" : "\(r.versionPool.count) 版本"
+        let t = r.timezonePool.isEmpty ? "全部时区" : "\(r.timezonePool.count) 时区"
+        return "\(m) · \(v) · \(t)"
     }
 
     private var footer: some View {

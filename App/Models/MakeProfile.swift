@@ -8,6 +8,7 @@ struct MakeProfile: Identifiable, Codable, Hashable {
     var ephemeral: Bool = true
     var autoWipeStorage: Bool = true
     var locked: [String] = []
+    var rules: RandomRules = RandomRules()
 
     // identity (Make: SerialNumber / IOPlatformUUID / IDFV / IDFA / OpenUDID)
     var serial: String = MakeProfile.randomSerial()

@@ -54,13 +54,13 @@ final class ProfileStore: ObservableObject {
     }
 
     func newRandom() {
-        add(ProfileGenerator.generate())
+        add(ProfileGenerator.generate(rules: selected?.rules ?? RandomRules()))
     }
 
     /// New fingerprint on every cold start; locked sections survive.
     func regenerateSelected() {
         guard let base = selected else { return }
-        var fresh = LockMerge.apply(from: base, to: ProfileGenerator.generate())
+        var fresh = LockMerge.apply(from: base, to: ProfileGenerator.generate(rules: base.rules))
         fresh.id = base.id
         fresh.name = base.name
         fresh.pinned = base.pinned
@@ -96,6 +96,15 @@ final class ProfileStore: ObservableObject {
             if array[index]["ephemeral"] == nil { array[index]["ephemeral"] = true }
             if array[index]["autoWipeStorage"] == nil { array[index]["autoWipeStorage"] = true }
             if array[index]["locked"] == nil { array[index]["locked"] = [String]() }
+            if array[index]["rules"] == nil {
+                array[index]["rules"] = [
+                    "modelPool": [String](),
+                    "versionPool": [String](),
+                    "timezonePool": [String](),
+                    "canvasSeedMin": 0,
+                    "canvasSeedMax": 252
+                ]
+            }
         }
         guard let patched = try? JSONSerialization.data(withJSONObject: array) else { return nil }
         return try? decoder.decode([MakeProfile].self, from: patched)

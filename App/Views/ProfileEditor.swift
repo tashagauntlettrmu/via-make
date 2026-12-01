@@ -80,7 +80,7 @@ struct ProfileEditor: View {
     private var hardware: some View {
         Section("硬件") {
             Picker("机型", selection: $draft.model) {
-                ForEach(DeviceCatalog.phones.map(\.name) + DeviceCatalog.pads.map(\.name), id: \.self) {
+                ForEach(DeviceCatalog.modelNames, id: \.self) {
                     Text($0).tag($0)
                 }
             }
@@ -114,7 +114,7 @@ struct ProfileEditor: View {
     private var locale: some View {
         Section("语言与时区") {
             Picker("Locale", selection: $draft.locale) {
-                ForEach(Array(DeviceCatalog.localeLanguage.keys).sorted(), id: \.self) {
+                ForEach(DeviceCatalog.locales, id: \.self) {
                     Text($0).tag($0)
                 }
             }

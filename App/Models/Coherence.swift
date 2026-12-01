@@ -27,7 +27,7 @@ struct Conflict: Identifiable {
 
 enum Coherence {
     static func catalog(for model: String) -> DeviceModel? {
-        (DeviceCatalog.phones + DeviceCatalog.pads).first { $0.name == model }
+        DeviceCatalog.model(named: model)
     }
 
     static func conflicts(_ p: MakeProfile) -> [Conflict] {
@@ -45,6 +45,10 @@ enum Coherence {
             }
             if device.memory != p.deviceMemory {
                 out.append(.init(level: .warning, text: "内存 \(p.deviceMemory)GB 与机型不符（应为 \(device.memory)GB）"))
+            }
+            let major = Int(p.systemVersion.split(separator: ".").first ?? "0") ?? 0
+            if major > device.maxIOSMajor {
+                out.append(.init(level: .error, text: "\(p.model) 最高只支持 iOS \(device.maxIOSMajor)，当前是 \(p.systemVersion)"))
             }
         } else {
             out.append(.init(level: .warning, text: "机型 \(p.model) 不在设备库里"))
@@ -102,6 +106,7 @@ enum LockMerge {
             out.uptimeSeconds = base.uptimeSeconds
         }
         if locked.contains(MachineSection.hardware.rawValue) {
+            out.rules = base.rules
             out.model = base.model
             out.productType = base.productType
             out.systemVersion = base.systemVersion
