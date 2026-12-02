@@ -41,6 +41,9 @@ final class BrowserController: NSObject, ObservableObject {
         if let mediaFix = WebPayload.mediaScript() {
             controller.addUserScript(mediaFix)
         }
+        if let netFix = WebPayload.netScript(for: profile) {
+            controller.addUserScript(netFix)
+        }
         let script = WebPayload.userScript(for: profile)
         if !script.source.isEmpty { controller.addUserScript(script) }
         config.userContentController = controller

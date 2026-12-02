@@ -83,7 +83,13 @@ enum SelfCheck {
         add("language", p.languages.first ?? p.language, "language")
         add("languages", p.languages.joined(separator: ","), "languages")
         add("cores", String(p.hardwareConcurrency), "cores")
-        add("memory", String(p.deviceMemory), "memory")
+        let memoryActual = text("memory")
+        rows.append(Row(
+            label: "deviceMemory",
+            expected: "Safari 无此属性",
+            actual: memoryActual,
+            ok: memoryActual == "undefined" || memoryActual == "—"
+        ))
         add("touch", String(p.maxTouchPoints), "touch")
         add("screen.width", String(p.screenWidth), "screenW")
         add("screen.height", String(p.screenHeight), "screenH")

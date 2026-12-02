@@ -21,6 +21,16 @@ enum WebPayload {
         return WKUserScript(source: text, injectionTime: .atDocumentStart, forMainFrameOnly: false)
     }
 
+    static func netScript(for profile: MakeProfile) -> WKUserScript? {
+        guard let url = Bundle.main.url(forResource: "netshim", withExtension: "js"),
+              var text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        let geo = """
+        {"latitude": \(profile.latitude), "longitude": \(profile.longitude), "timezone": "\(profile.timezone)"}
+        """
+        text = text.replacingOccurrences(of: "__VIA_GEO__", with: geo)
+        return WKUserScript(source: text, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+    }
+
     static func json(_ p: MakeProfile) -> String {
         var d: [String: Any] = [:]
         d["id"] = p.id.uuidString
