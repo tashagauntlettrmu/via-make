@@ -12,7 +12,7 @@ struct TabGrid: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(store.tabs) { tab in
-                        TabCard(tab: tab, selected: tab.id == store.selectedID) {
+                        TabCard(controller: tab.controller, selected: tab.id == store.selectedID) {
                             store.selectedID = tab.id
                             dismiss()
                         } onClose: {
@@ -42,7 +42,7 @@ struct TabGrid: View {
 }
 
 private struct TabCard: View {
-    @ObservedObject var tab: BrowserTab
+    @ObservedObject var controller: BrowserController
     let selected: Bool
     let onOpen: () -> Void
     let onClose: () -> Void
@@ -51,7 +51,7 @@ private struct TabCard: View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(tab.controller.pageTitle.isEmpty ? "新标签" : tab.controller.pageTitle)
+                    Text(controller.pageTitle.isEmpty ? "新标签" : controller.pageTitle)
                         .font(.system(size: 12, weight: .medium))
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -63,7 +63,7 @@ private struct TabCard: View {
                     }
                     .buttonStyle(.plain)
                 }
-                Text(host(tab.controller.webView.url))
+                Text(host(controller.webView.url))
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

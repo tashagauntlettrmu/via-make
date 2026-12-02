@@ -47,22 +47,16 @@ final class BrowserController: NSObject, ObservableObject {
         if let url = Self.normalize(profile.homeURL) {
             webView.load(URLRequest(url: url))
         }
-        startWatchdog()
     }
 
-    /// If nothing starts loading within 8s, or loading never finishes, surface it
-    /// instead of leaving a silent white screen.
-    private func startWatchdog() {
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 8_000_000_000)
-            guard let self else { return }
-            if self.loadError != nil { return }
-            if self.webView.url == nil {
-                self.loadError = "未开始加载：WebView 可能没有拿到尺寸，或请求被系统拦截"
-            } else if self.isLoading {
-                self.loadError = "加载超过 8 秒仍无响应：\(self.webView.url?.absoluteString ?? "")"
-            }
+    /// Cancelled loads (our Accept-Language rewrite, user tapping stop) are not
+    /// failures and must never surface an error banner.
+    nonisolated static func isBenign(_ error: Error) -> Bool {
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain && (ns.code == NSURLErrorCancelled || ns.code == 102) {
+            return true
         }
+        return ns.code == 102
     }
 
     private func observe() {
@@ -203,6 +197,10 @@ extension BrowserController: WKNavigationDelegate {
     }
 
     nonisolated func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if Self.isBenign(error) {
+            Task { @MainActor in self.isLoading = false }
+            return
+        }
         let message = error.localizedDescription
         Task { @MainActor in
             self.isLoading = false
@@ -213,6 +211,10 @@ extension BrowserController: WKNavigationDelegate {
     nonisolated func webView(_ webView: WKWebView,
                              didFailProvisionalNavigation navigation: WKNavigation!,
                              withError error: Error) {
+        if Self.isBenign(error) {
+            Task { @MainActor in self.isLoading = false }
+            return
+        }
         let message = error.localizedDescription
         Task { @MainActor in
             self.isLoading = false

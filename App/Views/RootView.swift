@@ -26,6 +26,7 @@ struct RootView: View {
                     onScan: { showScanner = true },
                     onMenu: { showMenu = true }
                 )
+                .id(tab.id)
             } else {
                 Color(.systemBackground).ignoresSafeArea()
             }
@@ -135,23 +136,24 @@ private struct BrowserStack: View {
                 WebContainer(webView: controller.webView)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let message = controller.loadError {
-                    VStack(spacing: 6) {
-                        Text("页面加载失败")
-                            .font(.system(size: 12, weight: .semibold))
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.orange)
                         Text(message)
                             .font(.system(size: 11))
-                            .multilineTextAlignment(.center)
-                            .lineLimit(3)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer(minLength: 6)
                         Button("重试") { controller.reload() }
-                            .font(.system(size: 12, weight: .medium))
-                        Button("打开测试页") {
-                            controller.submit("https://example.com")
-                        }
-                        .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 11, weight: .medium))
                     }
-                    .padding(12)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .padding(.top, 12)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(.thinMaterial, in: Capsule())
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
                 }
             }
             BottomBar(
