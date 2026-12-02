@@ -15,6 +15,12 @@ enum WebPayload {
         WKUserScript(source: source(for: profile), injectionTime: .atDocumentStart, forMainFrameOnly: false)
     }
 
+    static func mediaScript() -> WKUserScript? {
+        guard let url = Bundle.main.url(forResource: "mediafix", withExtension: "js"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        return WKUserScript(source: text, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+    }
+
     static func json(_ p: MakeProfile) -> String {
         var d: [String: Any] = [:]
         d["id"] = p.id.uuidString

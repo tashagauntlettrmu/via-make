@@ -37,6 +37,10 @@ final class BrowserController: NSObject, ObservableObject {
         config.mediaTypesRequiringUserActionForPlayback = []
 
         let controller = WKUserContentController()
+        // Installed first and on its own, so a payload failure cannot disable it.
+        if let mediaFix = WebPayload.mediaScript() {
+            controller.addUserScript(mediaFix)
+        }
         let script = WebPayload.userScript(for: profile)
         if !script.source.isEmpty { controller.addUserScript(script) }
         config.userContentController = controller

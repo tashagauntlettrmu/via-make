@@ -51,6 +51,7 @@ enum Probe {
         glUnmaskedVendor: v.uv,
         glUnmaskedRenderer: v.ur,
         mediaQuery: mq,
+        mediaFix: window.__viaMediaFix ? "installed" : "missing",
         ua: navigator.userAgent
       });
     })();
@@ -85,6 +86,7 @@ enum SelfCheck {
         add("screen.height", String(p.screenHeight), "screenH")
         add("devicePixelRatio", trimmed(p.devicePixelRatio), "dpr")
         add("timezone", p.timezone, "tz")
+        add("内联媒体修复", "installed", "mediaFix")
 
         let deviceMatch = text("mediaQuery") == "true"
         rows.append(Row(label: "matchMedia(device-width)", expected: "true", actual: text("mediaQuery"), ok: deviceMatch))
