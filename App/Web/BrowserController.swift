@@ -18,6 +18,14 @@ final class BrowserController: NSObject, ObservableObject {
     @Published var loadError: String?
     @Published var mediaCaptureRequests: Int = 0
 
+    /// IDMetrics 5.1.1 only initialises its capture aggregator on the canvas
+    /// route; the auto route then dereferences it and throws. Send the first
+    /// visit to the canvas route so the state exists.
+    private final class PrimeFlag: @unchecked Sendable {
+        var value = false
+    }
+    private let captureRoutePrimed = PrimeFlag()
+
     private var observations: [NSKeyValueObservation] = []
 
     init(profile: MakeProfile, pool: WKProcessPool) {
@@ -273,6 +281,26 @@ extension BrowserController: WKNavigationDelegate {
         // navigator.languages would not match the header. Re-issue main-frame
         // navigations with our own header.
         let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+
+        if isMainFrame,
+           let url = navigationAction.request.url,
+           let host = url.host?.lowercased(),
+           host.hasSuffix("capitalone.com"),
+           url.path.contains("/image-capture-auto"),
+           !captureRoutePrimed.value {
+            captureRoutePrimed.value = true
+            var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            components?.path = url.path.replacingOccurrences(
+                of: "/image-capture-auto",
+                with: "/image-capture-canvas"
+            )
+            if let redirected = components?.url {
+                decisionHandler(.cancel)
+                Task { @MainActor in webView.load(URLRequest(url: redirected)) }
+                return
+            }
+        }
+
         let currentHeader = (navigationAction.request.value(forHTTPHeaderField: "Accept-Language") ?? "").lowercased()
         let primary = acceptLanguageHeader.split(separator: ",").first.map { String($0).lowercased() } ?? ""
         let method = (navigationAction.request.httpMethod ?? "GET").uppercased()
