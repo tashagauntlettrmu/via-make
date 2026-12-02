@@ -94,7 +94,7 @@ enum SelfCheck {
 
         rows.append(Row(label: "canvas hash", expected: "稳定", actual: text("canvas"), ok: text("canvas") != "error"))
         add("WebGL VENDOR", p.webglVendor, "glMaskedVendor")
-        add("WebGL RENDERER", p.webglRendererDetail, "glMaskedRenderer")
+        add("WebGL RENDERER", "\(p.webglRendererDetail) (\(p.canvasSeed))", "glMaskedRenderer")
         add("WebGL unmasked vendor", expectedVendor(p), "glUnmaskedVendor")
         add("WebGL unmasked renderer", expectedRenderer(p), "glUnmaskedRenderer")
         rows.append(Row(label: "viewport", expected: "≤ screen", actual: text("viewport"), ok: true))
@@ -106,7 +106,9 @@ enum SelfCheck {
     }
 
     static func expectedRenderer(_ p: MakeProfile) -> String {
-        p.webglMode == "make" ? "ANGLE (Apple, \(p.webglRendererDetail))" : p.webglRenderer
+        p.webglMode == "make"
+            ? "ANGLE (Apple, \(p.webglRendererDetail), \(p.canvasSeed))"
+            : p.webglRenderer
     }
 
     static func trimmed(_ value: Double) -> String {
