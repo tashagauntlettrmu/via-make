@@ -30,6 +30,11 @@ final class BrowserController: NSObject, ObservableObject {
         // A non-persistent store makes localStorage / IndexedDB behave like
         // Safari private browsing, which anti-detect scripts flag.
         config.websiteDataStore = .default()
+        // Camera / liveness SDKs attach a MediaStream to a <video> and call
+        // play() without a user gesture. Without inline playback iOS treats
+        // that as autoplay-blocked and raises NotAllowedError.
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
 
         let controller = WKUserContentController()
         let script = WebPayload.userScript(for: profile)

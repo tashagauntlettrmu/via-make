@@ -628,5 +628,45 @@
       }
     }
   } catch (e) {}
+
+  // ---------------- inline media playback ----------------
+  // Some capture SDKs attach a MediaStream and call play() without setting
+  // playsinline/muted, which iOS rejects with NotAllowedError and then reports
+  // as "user denied camera". Fix the element silently and retry once.
+  if (typeof HTMLMediaElement !== "undefined") {
+    try {
+      var mediaProto = HTMLMediaElement.prototype;
+      var realPlay = mediaProto.play;
+      var patchedPlay = function play() {
+        try {
+          if (this.srcObject) {
+            this.playsInline = true;
+            if (this.setAttribute) {
+              this.setAttribute("playsinline", "");
+              this.setAttribute("webkit-playsinline", "");
+            }
+          }
+        } catch (e) {}
+        var el = this;
+        var promise = realPlay.apply(el, arguments);
+        if (!promise || typeof promise.then !== "function") return promise;
+        return promise.catch(function (error) {
+          if (error && error.name === "NotAllowedError" && el.srcObject && !el.muted) {
+            try { el.muted = true; } catch (e) {}
+            return realPlay.call(el);
+          }
+          throw error;
+        });
+      };
+      proxies.set(patchedPlay, realPlay);
+      try {
+        Object.defineProperty(mediaProto, "play", {
+          value: patchedPlay, writable: true, configurable: true, enumerable: false
+        });
+      } catch (e) {
+        try { mediaProto.play = patchedPlay; } catch (e2) {}
+      }
+    } catch (e) {}
+  }
 })();
 //# sourceURL=via://fp
