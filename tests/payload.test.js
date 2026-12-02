@@ -178,10 +178,10 @@ check("canvas.makeFormulaMismatches", out, 0);
 const gl = vm.runInContext(`
   (function(){ var g = new WebGLRenderingContext(); return [g.getParameter(37445), g.getParameter(37446), g.getParameter(7936), g.getParameter(7937)]; })()
 `, ctx);
-check("webgl.vendor", gl[0], "Apple 4");
-check("webgl.renderer", gl[1], "ANGLE (Apple, Apple GPU, 4)");
-check("webgl.maskedVendor", gl[2], "Apple Inc.");
-check("webgl.maskedRenderer", gl[3], "Apple GPU (4)");
+check("webgl.unmaskedVendor", gl[0], "Apple Inc.");
+check("webgl.unmaskedRenderer", gl[1], "Apple GPU");
+check("webgl.maskedVendor", gl[2], "WebKit");
+check("webgl.maskedRenderer", gl[3], "WebKit WebGL");
 
 check("matchMedia.deviceWidth", vm.runInContext(`window.matchMedia("(device-width: 393px)").matches`, ctx), true);
 check("matchMedia.deviceWidthWrong", vm.runInContext(`window.matchMedia("(device-width: 414px)").matches`, ctx), false);

@@ -407,17 +407,17 @@
         if (!proto || !proto.getParameter) return;
         var real = proto.getParameter;
         var patched = function getParameter(k) {
-          if (k === 37445) return glMode === "make" ? "Apple " + glSeed.toString(16) : P.webglVendor;
+          // Real iOS: masked strings are constant ("WebKit" / "WebKit WebGL"),
+          // the GPU generation only shows up in the unmasked renderer. Keeping
+          // that shape means two profiles of the same model hash identically.
+          if (k === 37445) return P.webglVendor || "Apple Inc.";
           if (k === 37446) {
             return glMode === "make"
-              ? "ANGLE (Apple, " + (P.webglRendererDetail || "Apple GPU") + ", " + glSeed + ")"
+              ? (P.webglRendererDetail || "Apple GPU")
               : P.webglRenderer;
           }
-          // Masked VENDOR / RENDERER: constant on stock iOS, so anti-detect
-          // checkers that display both rows report "no change". Tie them to the
-          // profile's GPU instead.
-          if (k === 7936) return P.webglVendor || "Apple Inc.";
-          if (k === 7937) return (P.webglRendererDetail || "Apple GPU") + " (" + glSeed + ")";
+          if (k === 7936) return glMode === "make" ? "WebKit" : P.webglVendor;
+          if (k === 7937) return glMode === "make" ? "WebKit WebGL" : P.webglRenderer;
           if (glMode === "custom") {
             if (k === 7936) return P.webglVendor;
             if (k === 7937) return P.webglRenderer;
