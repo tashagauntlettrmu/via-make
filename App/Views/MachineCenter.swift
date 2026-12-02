@@ -135,13 +135,15 @@ struct MachineCenter: View {
     }
 
     private var networkSection: some View {
-        Section("网络") {
+        Section {
             row("运营商", "\(profile.carrierName) · \(profile.carrierMCC)-\(profile.carrierMNC)")
             row("Wi-Fi", profile.ssid)
             row("MAC", profile.macWLAN, mono: true)
             row("跟随 IP", profile.rules.followIP
                 ? "开 · \(profile.rules.ipOffsetKm) km 内偏移"
                 : "关")
+        } header: {
+            Text("网络")
         } footer: {
             Text("「跟随 IP」开启后，换机会先查出口 IP，再按城市推导时区、坐标。")
         }
