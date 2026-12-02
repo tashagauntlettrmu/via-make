@@ -145,6 +145,11 @@ final class BrowserController: NSObject, ObservableObject {
             let granted = await AVCaptureDevice.requestAccess(for: .video)
             status = granted ? .authorized : .denied
         }
+        var micStatus = AVCaptureDevice.authorizationStatus(for: .audio)
+        if micStatus == .notDetermined {
+            let granted = await AVCaptureDevice.requestAccess(for: .audio)
+            micStatus = granted ? .authorized : .denied
+        }
 
         let tcc: String
         switch status {
@@ -152,6 +157,14 @@ final class BrowserController: NSObject, ObservableObject {
         case .denied: tcc = "已拒绝 → 设置 → ViaMake → 相机"
         case .restricted: tcc = "受限"
         default: tcc = "未知"
+        }
+
+        let micText: String
+        switch micStatus {
+        case .authorized: micText = "已授权"
+        case .denied: micText = "已拒绝 → 设置 → ViaMake → 麦克风"
+        case .restricted: micText = "受限"
+        default: micText = "未知"
         }
 
         var hardware = "无法创建摄像头输入"
@@ -167,11 +180,67 @@ final class BrowserController: NSObject, ObservableObject {
             }
         }
 
+        let videoProbe = await jsProbe("v", constraints: "{ video: true }")
+        let avProbe = await jsProbe("av", constraints: "{ video: true, audio: true }")
+        let devices = await deviceCounts()
+
         return """
         系统相机权限：\(tcc)
+        系统麦克风权限：\(micText)
         硬件启动：\(hardware)
         网页请求过相机：\(mediaCaptureRequests) 次
+        页面 getUserMedia（仅视频）：\(videoProbe)
+        页面 getUserMedia（视频+音频）：\(avProbe)
+        页面设备数量：\(devices)
         """
+    }
+
+    /// Runs getUserMedia in the page and polls the result, because
+    /// evaluateJavaScript does not await promises.
+    private func jsProbe(_ key: String, constraints: String) async -> String {
+        let slot = "window.__viaProbe_\(key)"
+        let script = """
+        (function () {
+          \(slot) = "pending";
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { \(slot) = "no-api"; return; }
+          navigator.mediaDevices.getUserMedia(\(constraints))
+            .then(function (s) { s.getTracks().forEach(function (t) { t.stop(); }); \(slot) = "ok"; })
+            .catch(function (e) { \(slot) = (e && e.name) || String(e); });
+        })();
+        """
+        _ = try? await webView.evaluateJavaScript(script)
+        for _ in 0..<6 {
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            if let value = try? await webView.evaluateJavaScript(slot) as? String, value != "pending" {
+                return value
+            }
+        }
+        return "超时"
+    }
+
+    private func deviceCounts() async -> String {
+        let asyncScript = """
+        (function () {
+          window.__viaDevices = "pending";
+          if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { window.__viaDevices = "no-api"; return; }
+          navigator.mediaDevices.enumerateDevices().then(function (list) {
+            var counts = { video: 0, audio: 0 };
+            list.forEach(function (d) {
+              if (d.kind === "videoinput") counts.video++;
+              if (d.kind === "audioinput") counts.audio++;
+            });
+            window.__viaDevices = "video=" + counts.video + " audio=" + counts.audio;
+          }).catch(function (e) { window.__viaDevices = (e && e.name) || String(e); });
+        })();
+        """
+        _ = try? await webView.evaluateJavaScript(asyncScript)
+        for _ in 0..<6 {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if let value = try? await webView.evaluateJavaScript("window.__viaDevices") as? String, value != "pending" {
+                return value
+            }
+        }
+        return "超时"
     }
 }
 
