@@ -1,6 +1,7 @@
 import Foundation
 import WebKit
 import Combine
+import AVFoundation
 
 @MainActor
 final class BrowserController: NSObject, ObservableObject {
@@ -15,6 +16,7 @@ final class BrowserController: NSObject, ObservableObject {
     @Published var canGoBack: Bool = false
     @Published var canGoForward: Bool = false
     @Published var loadError: String?
+    @Published var mediaCaptureRequests: Int = 0
 
     private var observations: [NSKeyValueObservation] = []
 
@@ -135,6 +137,42 @@ final class BrowserController: NSObject, ObservableObject {
         }
         return SelfCheck.compare(profile, with: dict)
     }
+
+    /// Distinguishes app-level TCC from a WebKit / delegate problem.
+    func cameraDiagnostics() async -> String {
+        var status = AVCaptureDevice.authorizationStatus(for: .video)
+        if status == .notDetermined {
+            let granted = await AVCaptureDevice.requestAccess(for: .video)
+            status = granted ? .authorized : .denied
+        }
+
+        let tcc: String
+        switch status {
+        case .authorized: tcc = "已授权"
+        case .denied: tcc = "已拒绝 → 设置 → ViaMake → 相机"
+        case .restricted: tcc = "受限"
+        default: tcc = "未知"
+        }
+
+        var hardware = "无法创建摄像头输入"
+        if status == .authorized,
+           let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+           let input = try? AVCaptureDeviceInput(device: device) {
+            let session = AVCaptureSession()
+            if session.canAddInput(input) {
+                session.addInput(input)
+                session.startRunning()
+                hardware = session.isRunning ? "可以启动" : "启动失败"
+                session.stopRunning()
+            }
+        }
+
+        return """
+        系统相机权限：\(tcc)
+        硬件启动：\(hardware)
+        网页请求过相机：\(mediaCaptureRequests) 次
+        """
+    }
 }
 
 extension BrowserController: WKNavigationDelegate {
@@ -251,6 +289,7 @@ extension BrowserController: WKUIDelegate {
                              initiatedByFrame frame: WKFrameInfo,
                              type: WKMediaCaptureType,
                              decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        Task { @MainActor in self.mediaCaptureRequests += 1 }
         decisionHandler(.grant)
     }
 }

@@ -4,9 +4,11 @@ struct MachineCenter: View {
     @EnvironmentObject private var store: ProfileStore
     @Environment(\.dismiss) private var dismiss
     let onSelfCheck: () -> Void
+    let controller: BrowserController?
 
     @State private var showEditor = false
     @State private var rolling = false
+    @State private var cameraReport: String?
 
     private var profile: MakeProfile { store.selected ?? MakeProfile() }
     private var conflicts: [Conflict] { Coherence.conflicts(profile) }
@@ -36,6 +38,14 @@ struct MachineCenter: View {
                 if let selected = store.selected {
                     ProfileEditor(profile: selected).environmentObject(store)
                 }
+            }
+            .alert("相机自检", isPresented: Binding(
+                get: { cameraReport != nil },
+                set: { if !$0 { cameraReport = nil } }
+            )) {
+                Button("好", role: .cancel) { cameraReport = nil }
+            } message: {
+                Text(cameraReport ?? "")
             }
         }
     }
@@ -230,6 +240,11 @@ struct MachineCenter: View {
             Button { onSelfCheck() } label: {
                 Label("自检：读取页面实际值", systemImage: "checkmark.seal")
             }
+            Button {
+                Task { cameraReport = await controller?.cameraDiagnostics() ?? "没有打开的页面" }
+            } label: {
+                Label("相机自检", systemImage: "camera")
+            }
             Button { store.newRandom() } label: {
                 Label("新建一套指纹", systemImage: "plus.circle")
             }
@@ -240,6 +255,7 @@ struct MachineCenter: View {
             Text("维护")
         }
     }
+
 
     // MARK: row
 

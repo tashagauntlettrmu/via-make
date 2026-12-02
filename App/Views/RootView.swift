@@ -85,7 +85,7 @@ struct RootView: View {
             .environmentObject(store)
         }
         .sheet(isPresented: $showMachine) {
-            MachineCenter(onSelfCheck: { runSelfCheck() })
+            MachineCenter(onSelfCheck: { runSelfCheck() }, controller: tabs.current?.controller)
                 .environmentObject(store)
         }
         .sheet(isPresented: $showEditor) {
