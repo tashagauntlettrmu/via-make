@@ -52,6 +52,9 @@ enum Probe {
         glUnmaskedRenderer: v.ur,
         mediaQuery: mq,
         mediaFix: window.__viaMediaFix ? "installed" : "missing",
+        mediaStats: window.__viaMediaStats
+          ? [window.__viaMediaStats.plays, window.__viaMediaStats.deferred, window.__viaMediaStats.mutedRetry].join("/")
+          : "n/a",
         ua: navigator.userAgent
       });
     })();
@@ -87,6 +90,7 @@ enum SelfCheck {
         add("devicePixelRatio", trimmed(p.devicePixelRatio), "dpr")
         add("timezone", p.timezone, "tz")
         add("内联媒体修复", "installed", "mediaFix")
+        rows.append(Row(label: "媒体播放统计", expected: "plays/deferred/retried", actual: text("mediaStats"), ok: true))
 
         let deviceMatch = text("mediaQuery") == "true"
         rows.append(Row(label: "matchMedia(device-width)", expected: "true", actual: text("mediaQuery"), ok: deviceMatch))
