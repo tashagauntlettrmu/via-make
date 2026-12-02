@@ -34,13 +34,14 @@ struct RootView: View {
         .onAppear {
             guard tabs.tabs.isEmpty else { return }
             let profile = store.selected ?? ProfileGenerator.generate()
-            if profile.autoWipeStorage {
-                Task {
-                    await SiteData.clearAll()
-                    tabs.reset(with: profile)
+            Task {
+                if profile.rules.followIP {
+                    await store.regenerateSelectedFollowingIP()
                 }
-            } else {
-                tabs.reset(with: profile)
+                if profile.autoWipeStorage {
+                    await SiteData.clearAll()
+                }
+                tabs.reset(with: store.selected ?? profile)
             }
         }
         .onChange(of: store.selectedID) { _ in

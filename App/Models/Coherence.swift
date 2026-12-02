@@ -81,6 +81,10 @@ enum Coherence {
             }
         }
 
+        if !p.countryScene.isEmpty, p.countryScene != "US" {
+            out.append(.init(level: .warning, text: "出口 IP 在 \(p.countryScene)，时区已按 IP 设置，但语言仍是 en-US"))
+        }
+
         return out
     }
 

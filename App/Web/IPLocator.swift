@@ -7,31 +7,39 @@ struct GeoFix {
     let longitude: Double
 }
 
-/// Resolves the exit IP to a US location so timezone / locale / coordinates do
-/// not contradict the network the profile actually uses.
+/// Resolves the exit IP so timezone / coordinates never contradict the network.
+/// Uses ipinfo.io over HTTPS and takes its `timezone` verbatim — that is exactly
+/// the value a checker compares against our spoofed Intl timezone.
 enum IPLocator {
     static func locate(offsetKm: Int) async -> GeoFix? {
-        guard let url = URL(string: "http://ip-api.com/json/?fields=status,countryCode,regionName,city,lat,lon") else {
-            return nil
-        }
+        guard let url = URL(string: "https://ipinfo.io/json") else { return nil }
         var request = URLRequest(url: url)
         request.timeoutInterval = 8
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
 
         guard let (data, _) = try? await URLSession.shared.data(for: request),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              (object["status"] as? String) == "success" else {
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return nil
         }
 
-        let country = (object["countryCode"] as? String) ?? ""
-        let region = (object["regionName"] as? String) ?? ""
-        let lat = (object["lat"] as? Double) ?? 40.7128
-        let lon = (object["lon"] as? Double) ?? -74.0060
+        let country = (object["country"] as? String) ?? ""
+        let timezone = (object["timezone"] as? String) ?? ""
+        guard !timezone.isEmpty else { return nil }
+
+        var lat = 40.7128
+        var lon = -74.0060
+        if let loc = object["loc"] as? String {
+            let parts = loc.split(separator: ",")
+            if parts.count == 2 {
+                lat = Double(parts[0]) ?? lat
+                lon = Double(parts[1]) ?? lon
+            }
+        }
 
         let fix = offset(lat: lat, lon: lon, km: offsetKm)
         return GeoFix(
             countryCode: country,
-            timezone: timezone(forRegion: region),
+            timezone: timezone,
             latitude: fix.lat,
             longitude: fix.lon
         )
@@ -47,23 +55,5 @@ enum IPLocator {
         let dLat = distance * cos(angle)
         let dLon = distance * sin(angle) / max(0.2, cos(lat * .pi / 180))
         return (lat + dLat, lon + dLon)
-    }
-
-    private static func timezone(forRegion region: String) -> String {
-        let name = region.lowercased()
-        if name.contains("california") || name.contains("washington") || name.contains("oregon") || name.contains("nevada") {
-            return "America/Los_Angeles"
-        }
-        if name.contains("arizona") { return "America/Phoenix" }
-        if name.contains("colorado") || name.contains("utah") || name.contains("new mexico") {
-            return "America/Denver"
-        }
-        if name.contains("illinois") || name.contains("texas") || name.contains("ohio") ||
-            name.contains("michigan") || name.contains("missouri") || name.contains("minnesota") {
-            return "America/Chicago"
-        }
-        if name.contains("alaska") { return "America/Anchorage" }
-        if name.contains("hawaii") { return "Pacific/Honolulu" }
-        return "America/New_York"
     }
 }

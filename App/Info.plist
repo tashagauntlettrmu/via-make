@@ -24,6 +24,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>扫描二维码以打开网址</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>用于网页中的语音与视频验证</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

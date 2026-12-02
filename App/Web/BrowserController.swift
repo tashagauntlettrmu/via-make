@@ -243,4 +243,14 @@ extension BrowserController: WKUIDelegate {
         }
         return nil
     }
+
+    /// Without this, WKWebView silently denies getUserMedia and any ID / liveness
+    /// verification flow (Capital One, banks, KYC) stalls on a blank screen.
+    nonisolated func webView(_ webView: WKWebView,
+                             requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                             initiatedByFrame frame: WKFrameInfo,
+                             type: WKMediaCaptureType,
+                             decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.grant)
+    }
 }

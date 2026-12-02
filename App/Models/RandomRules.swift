@@ -10,7 +10,7 @@ struct RandomRules: Codable, Hashable {
     var wifiPool: [String] = []
     var canvasSeedMin: Int = 0
     var canvasSeedMax: Int = 252
-    var followIP: Bool = false
+    var followIP: Bool = true
     var ipOffsetKm: Int = 15
 
     init() {}
@@ -29,7 +29,7 @@ struct RandomRules: Codable, Hashable {
         wifiPool = try c.decodeIfPresent([String].self, forKey: .wifiPool) ?? []
         canvasSeedMin = try c.decodeIfPresent(Int.self, forKey: .canvasSeedMin) ?? 0
         canvasSeedMax = try c.decodeIfPresent(Int.self, forKey: .canvasSeedMax) ?? 252
-        followIP = try c.decodeIfPresent(Bool.self, forKey: .followIP) ?? false
+        followIP = try c.decodeIfPresent(Bool.self, forKey: .followIP) ?? true
         ipOffsetKm = try c.decodeIfPresent(Int.self, forKey: .ipOffsetKm) ?? 15
     }
 
