@@ -334,6 +334,18 @@
     try {
       var mode = P.canvasMode || "make";
       if (mode === "off") return;
+      // Verification / banking flows need the real pixels; a tinted ID photo is
+      // worse than a shared canvas hash.
+      var compatHosts = [
+        "capitalone.com", "id.me", "login.gov", "incodesmile.com",
+        "chase.com", "bankofamerica.com", "wellsfargo.com", "citibank.com",
+        "usbank.com", "schwab.com", "fidelity.com", "irs.gov"
+      ];
+      var host = String(location.hostname || "").toLowerCase();
+      for (var ci = 0; ci < compatHosts.length; ci++) {
+        var h = compatHosts[ci];
+        if (host === h || host.slice(-(h.length + 1)) === "." + h) return;
+      }
       var seed = (P.canvasSeed | 0) >>> 0;
       var offset = (P.canvasOffset | 0) & 255;
       function makeNoise(data) {
@@ -507,6 +519,15 @@
   // ---------------- webrtc ----------------
   if (P.blockWebRTC !== false) {
     try {
+      // Liveness checks on verification sites may need a real peer connection.
+      var rtcHosts = ["capitalone.com", "id.me", "login.gov", "incodesmile.com"];
+      var rtcHost = String(location.hostname || "").toLowerCase();
+      var rtcSkip = false;
+      for (var ri = 0; ri < rtcHosts.length; ri++) {
+        var rh = rtcHosts[ri];
+        if (rtcHost === rh || rtcHost.slice(-(rh.length + 1)) === "." + rh) { rtcSkip = true; break; }
+      }
+      if (rtcSkip) throw new Error("compat");
       if (window.RTCPeerConnection) {
         var NativeRTC = window.RTCPeerConnection;
         var patchedRTC = function RTCPeerConnection(config) {

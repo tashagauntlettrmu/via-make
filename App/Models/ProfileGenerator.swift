@@ -73,7 +73,7 @@ enum ProfileGenerator {
         let high = (rules.seedRange.upperBound / seedStep) * seedStep
         let steps = max(1, (max(low, high) - low) / seedStep + 1)
         p.canvasSeed = low + Int.random(in: 0..<steps) * seedStep
-        p.canvasOffset = Int.random(in: 1...9)
+        p.canvasOffset = Int.random(in: 1...2)
         p.audioSeed = UUID().uuidString
         p.webglVendor = "Apple Inc."
         p.webglRenderer = "Apple GPU"
