@@ -43,10 +43,20 @@ struct RootView: View {
             }
         }
         .onChange(of: store.selectedID) { _ in
-            if let profile = store.selected { tabs.reset(with: profile) }
+            guard let profile = store.selected else { return }
+            if profile.autoWipeStorage {
+                Task { await SiteData.clearAll(); tabs.reset(with: profile) }
+            } else {
+                tabs.reset(with: profile)
+            }
         }
         .onChange(of: store.selected?.updatedAt) { _ in
-            if let profile = store.selected { tabs.reset(with: profile) }
+            guard let profile = store.selected else { return }
+            if profile.autoWipeStorage {
+                Task { await SiteData.clearAll(); tabs.reset(with: profile) }
+            } else {
+                tabs.reset(with: profile)
+            }
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active { tabs.current?.controller.recoverIfNeeded() }
