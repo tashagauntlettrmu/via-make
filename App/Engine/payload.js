@@ -136,9 +136,7 @@
     if (P.hardwareConcurrency && navigator.hardwareConcurrency !== P.hardwareConcurrency) {
       put(nav, "hardwareConcurrency", function () { return P.hardwareConcurrency; });
     }
-    if (P.deviceMemory && navigator.deviceMemory !== P.deviceMemory) {
-      put(nav, "deviceMemory", function () { return P.deviceMemory; });
-    }
+    // Safari has no navigator.deviceMemory; exposing it would contradict the UA.
     if (P.maxTouchPoints != null && navigator.maxTouchPoints !== P.maxTouchPoints) {
       put(nav, "maxTouchPoints", function () { return P.maxTouchPoints; });
     }
@@ -160,6 +158,21 @@
       };
       pluginItems.forEach(function (pl, i) { pluginList[i] = pl; });
       put(nav, "plugins", function () { return pluginList; });
+
+      var mimes = [
+        { type: "application/pdf", suffixes: "pdf", description: "Portable Document Format", enabledPlugin: pluginItems[0] },
+        { type: "text/pdf", suffixes: "pdf", description: "Portable Document Format", enabledPlugin: pluginItems[0] }
+      ];
+      var mimeList = {
+        length: mimes.length,
+        item: function (i) { return mimes[i] || null; },
+        namedItem: function (n) {
+          for (var i = 0; i < mimes.length; i++) if (mimes[i].type === n) return mimes[i];
+          return null;
+        }
+      };
+      mimes.forEach(function (m, i) { mimeList[i] = m; });
+      put(nav, "mimeTypes", function () { return mimeList; });
     }
   } catch (e) {}
 
@@ -516,7 +529,10 @@
       var realEstimate = StorageManager.prototype.estimate;
       var patchedEstimate = async function estimate() {
         var out = await realEstimate.call(this);
-        return { quota: Number(P.storageQuota), usage: out.usage };
+          // Safari caps per-origin quota near 1 GB; larger values are a giveaway.
+          var raw = Number(P.storageQuota) || 0;
+          var quota = Math.min(Math.max(raw, 536870912), 1073741824);
+          return { quota: quota, usage: out.usage };
       };
       proxies.set(patchedEstimate, realEstimate);
       StorageManager.prototype.estimate = patchedEstimate;
@@ -584,8 +600,7 @@
       "if(c.platform)Object.defineProperty(N,'platform',{get:function(){return c.platform},configurable:true});" +
       "if(c.languages&&c.languages.length){Object.defineProperty(N,'languages',{get:function(){return c.languages},configurable:true});" +
       "Object.defineProperty(N,'language',{get:function(){return c.languages[0]},configurable:true});}" +
-      "if(c.hardwareConcurrency)Object.defineProperty(N,'hardwareConcurrency',{get:function(){return c.hardwareConcurrency},configurable:true});" +
-      "if(c.deviceMemory)Object.defineProperty(N,'deviceMemory',{get:function(){return c.deviceMemory},configurable:true});}}catch(e){}";
+      "if(c.hardwareConcurrency)Object.defineProperty(N,'hardwareConcurrency',{get:function(){return c.hardwareConcurrency},configurable:true});}}catch(e){}";
     try {
       var NativeWorker = window.Worker;
       var patchedWorker = function Worker(url, options) {

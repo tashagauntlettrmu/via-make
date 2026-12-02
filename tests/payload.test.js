@@ -142,7 +142,8 @@ const g = ctx;
 check("platform", g.navigator.platform, "iPhone");
 check("languages", Array.from(g.navigator.languages), ["en-US", "en"]);
 check("cores", g.navigator.hardwareConcurrency, 6);
-check("memory", g.navigator.deviceMemory, 6);
+// Safari has no deviceMemory; we must not invent one.
+check("deviceMemory.untouched", g.navigator.deviceMemory, 2);
 check("screen", g.screen.width, 393);
 check("dpr", g.devicePixelRatio, 3);
 check("outerWidth", g.outerWidth, 393);

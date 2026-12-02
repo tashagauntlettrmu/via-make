@@ -15,34 +15,16 @@ struct DeviceModel {
 }
 
 enum DeviceCatalog {
-    /// Full iPhone list mirrored from Make 3.3.5 model.plist (phones only, no iPads).
+    /// iPhone 11 and later only (no iPads, no pre-11 devices).
     static let phones: [DeviceModel] = [
-        .init(name: "iPhone 4", product: "iPhone3,1", width: 320, height: 480, scale: 2, cores: 1, memory: 1, gpu: "Apple A4 GPU", maxIOSMajor: 7),
-        .init(name: "iPhone 4s", product: "iPhone4,1", width: 320, height: 480, scale: 2, cores: 2, memory: 1, gpu: "Apple A5 GPU", maxIOSMajor: 9),
-        .init(name: "iPhone 5", product: "iPhone5,1", width: 320, height: 568, scale: 2, cores: 2, memory: 1, gpu: "Apple A6 GPU", maxIOSMajor: 10),
-        .init(name: "iPhone 5c", product: "iPhone5,3", width: 320, height: 568, scale: 2, cores: 2, memory: 1, gpu: "Apple A6 GPU", maxIOSMajor: 10),
-        .init(name: "iPhone 5s", product: "iPhone6,1", width: 320, height: 568, scale: 2, cores: 2, memory: 1, gpu: "Apple A7 GPU", maxIOSMajor: 12),
-        .init(name: "iPhone 6", product: "iPhone7,2", width: 375, height: 667, scale: 2, cores: 2, memory: 1, gpu: "Apple A8 GPU", maxIOSMajor: 12),
-        .init(name: "iPhone 6 Plus", product: "iPhone7,1", width: 414, height: 736, scale: 3, cores: 2, memory: 1, gpu: "Apple A8 GPU", maxIOSMajor: 12),
-        .init(name: "iPhone 6s", product: "iPhone8,1", width: 375, height: 667, scale: 2, cores: 2, memory: 2, gpu: "Apple A9 GPU", maxIOSMajor: 15),
-        .init(name: "iPhone 6s Plus", product: "iPhone8,2", width: 414, height: 736, scale: 3, cores: 2, memory: 2, gpu: "Apple A9 GPU", maxIOSMajor: 15),
-        .init(name: "iPhone SE", product: "iPhone8,4", width: 320, height: 568, scale: 2, cores: 2, memory: 2, gpu: "Apple A9 GPU", maxIOSMajor: 15),
-        .init(name: "iPhone 7", product: "iPhone9,1", width: 375, height: 667, scale: 2, cores: 4, memory: 2, gpu: "Apple A10 GPU", maxIOSMajor: 15),
-        .init(name: "iPhone 7 Plus", product: "iPhone9,2", width: 414, height: 736, scale: 3, cores: 4, memory: 3, gpu: "Apple A10 GPU", maxIOSMajor: 15),
-        .init(name: "iPhone 8", product: "iPhone10,1", width: 375, height: 667, scale: 2, cores: 6, memory: 2, gpu: "Apple A11 GPU", maxIOSMajor: 16),
-        .init(name: "iPhone 8 Plus", product: "iPhone10,2", width: 414, height: 736, scale: 3, cores: 6, memory: 3, gpu: "Apple A11 GPU", maxIOSMajor: 16),
-        .init(name: "iPhone X", product: "iPhone10,3", width: 375, height: 812, scale: 3, cores: 6, memory: 3, gpu: "Apple A11 GPU", maxIOSMajor: 16),
-        .init(name: "iPhone Xr", product: "iPhone11,8", width: 414, height: 896, scale: 2, cores: 6, memory: 3, gpu: "Apple A12 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone Xs", product: "iPhone11,2", width: 375, height: 812, scale: 3, cores: 6, memory: 4, gpu: "Apple A12 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone Xs Max", product: "iPhone11,6", width: 414, height: 896, scale: 3, cores: 6, memory: 4, gpu: "Apple A12 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone 11", product: "iPhone12,1", width: 414, height: 896, scale: 2, cores: 6, memory: 4, gpu: "Apple A13 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone 11 Pro", product: "iPhone12,3", width: 375, height: 812, scale: 3, cores: 6, memory: 4, gpu: "Apple A13 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone 11 Pro Max", product: "iPhone12,5", width: 414, height: 896, scale: 3, cores: 6, memory: 4, gpu: "Apple A13 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone SE 2", product: "iPhone12,8", width: 375, height: 667, scale: 2, cores: 6, memory: 3, gpu: "Apple A13 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone 12 Mini", product: "iPhone13,1", width: 375, height: 812, scale: 3, cores: 6, memory: 4, gpu: "Apple A14 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone 12", product: "iPhone13,2", width: 390, height: 844, scale: 3, cores: 6, memory: 4, gpu: "Apple A14 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone 12 Pro", product: "iPhone13,3", width: 390, height: 844, scale: 3, cores: 6, memory: 6, gpu: "Apple A14 GPU", maxIOSMajor: 18),
-        .init(name: "iPhone 12 Pro Max", product: "iPhone13,4", width: 428, height: 926, scale: 3, cores: 6, memory: 6, gpu: "Apple A14 GPU", maxIOSMajor: 18),
+        .init(name: "iPhone 11", product: "iPhone12,1", width: 414, height: 896, scale: 2, cores: 6, memory: 4, gpu: "Apple A13 GPU", maxIOSMajor: 26),
+        .init(name: "iPhone 11 Pro", product: "iPhone12,3", width: 375, height: 812, scale: 3, cores: 6, memory: 4, gpu: "Apple A13 GPU", maxIOSMajor: 26),
+        .init(name: "iPhone 11 Pro Max", product: "iPhone12,5", width: 414, height: 896, scale: 3, cores: 6, memory: 4, gpu: "Apple A13 GPU", maxIOSMajor: 26),
+        .init(name: "iPhone SE 2", product: "iPhone12,8", width: 375, height: 667, scale: 2, cores: 6, memory: 3, gpu: "Apple A13 GPU", maxIOSMajor: 26),
+        .init(name: "iPhone 12 Mini", product: "iPhone13,1", width: 375, height: 812, scale: 3, cores: 6, memory: 4, gpu: "Apple A14 GPU", maxIOSMajor: 26),
+        .init(name: "iPhone 12", product: "iPhone13,2", width: 390, height: 844, scale: 3, cores: 6, memory: 4, gpu: "Apple A14 GPU", maxIOSMajor: 26),
+        .init(name: "iPhone 12 Pro", product: "iPhone13,3", width: 390, height: 844, scale: 3, cores: 6, memory: 6, gpu: "Apple A14 GPU", maxIOSMajor: 26),
+        .init(name: "iPhone 12 Pro Max", product: "iPhone13,4", width: 428, height: 926, scale: 3, cores: 6, memory: 6, gpu: "Apple A14 GPU", maxIOSMajor: 26),
         .init(name: "iPhone 13 Mini", product: "iPhone14,4", width: 375, height: 812, scale: 3, cores: 6, memory: 4, gpu: "Apple A15 GPU", maxIOSMajor: 26),
         .init(name: "iPhone 13", product: "iPhone14,5", width: 390, height: 844, scale: 3, cores: 6, memory: 4, gpu: "Apple A15 GPU", maxIOSMajor: 26),
         .init(name: "iPhone 13 Pro", product: "iPhone14,2", width: 390, height: 844, scale: 3, cores: 6, memory: 6, gpu: "Apple A15 GPU", maxIOSMajor: 26),
@@ -76,14 +58,14 @@ enum DeviceCatalog {
         phones.first { $0.name == name }
     }
 
-    /// Versions shipped in Make 3.3.5 systemVersion.plist, bundled as resource.
+    /// Make 3.3.5 version list, restricted to iOS 16 and newer.
     static let versions: [String] = {
         guard let url = Bundle.main.url(forResource: "versions", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let list = try? JSONDecoder().decode([String].self, from: data) else {
-            return ["15.0", "16.6", "17.5", "18.6"]
+            return ["16.0", "16.6", "17.5", "18.6"]
         }
-        return list
+        return list.filter { Int($0.split(separator: ".").first ?? "0") ?? 0 >= 16 }
     }()
 
     static let timezones: [String] = [
@@ -93,10 +75,9 @@ enum DeviceCatalog {
         "America/Phoenix",
         "America/Los_Angeles",
         "America/Anchorage",
-        "Pacific/Honolulu",
+        "Pacific/Honolulu"
     ]
 
-    /// US carriers only, matching the phone models above.
     static let carriers: [(name: String, mcc: String, mnc: String)] = [
         ("Verizon", "311", "480"),
         ("AT&T", "310", "410"),
@@ -112,7 +93,7 @@ enum DeviceCatalog {
     static let locales: [String] = ["en-US"]
 
     static func locale(for timezone: String) -> (locale: String, language: String) {
-        return ("en-US", "en")
+        ("en-US", "en")
     }
 
     static func language(for locale: String) -> String {

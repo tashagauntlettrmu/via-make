@@ -71,7 +71,10 @@ struct MakeProfile: Identifiable, Codable, Hashable {
     var deviceMemory: Int = 4
     var maxTouchPoints: Int = 5
     var doNotTrack: String? = nil
-    var plugins: [String] = ["PDF Viewer", "Chrome PDF Viewer", "Chromium PDF Viewer"]
+    var plugins: [String] = [
+        "PDF Viewer", "Chrome PDF Viewer", "Chromium PDF Viewer",
+        "Microsoft Edge PDF Viewer", "WebKit built-in PDF"
+    ]
 
     var canvasMode: String = "make"      // make | noise | off
     var canvasSeed: Int = 4              // Make requires seed % 4 == 0 to hit pixels
